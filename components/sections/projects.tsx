@@ -99,6 +99,8 @@ function PremiumProjectCard({
   return (
     <motion.article
       ref={cardRef}
+      data-tour-section="projects"
+      data-tour-label={`<Project.${project.title.split(" ")[0]} />`}
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       whileHover={{ y: -6 }}
@@ -400,10 +402,14 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#030303] scroll-mt-20"
+      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#030303] scroll-mt-24"
     >
       <div className="mx-auto max-w-[85rem]">
-        <div className="mb-16 flex flex-col items-start text-left">
+        <div
+          data-tour-section="projects"
+          data-tour-label="<Projects.Header />"
+          className="mb-16 flex flex-col items-start text-left w-fit max-w-full"
+        >
           <KineticHeading
             as="h2"
             className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-6"

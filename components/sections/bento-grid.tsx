@@ -40,11 +40,15 @@ export function BentoGridSection() {
   return (
     <section
       id="about"
-      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#030303] scroll-mt-20"
+      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#030303] scroll-mt-24"
     >
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <div className="mb-14">
+          <div
+            data-tour-section="about"
+            data-tour-label="<About.Header />"
+            className="mb-14 w-fit max-w-full"
+          >
             <h2 className="text-4xl md:text-5xl font-bold text-white font-[family-name:var(--font-space-grotesk)] mb-4">
               About Me.
             </h2>
@@ -57,7 +61,12 @@ export function BentoGridSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
           {/* Main About Tile */}
           <Reveal className="md:col-span-2 md:row-span-2 flex" delay={0.1}>
-            <SpotlightCard className="w-full h-full p-7 sm:p-8 flex flex-col justify-between group">
+            <div
+              data-tour-section="about"
+              data-tour-label="<Bio.Card />"
+              className="w-full h-full flex"
+            >
+              <SpotlightCard className="w-full h-full p-7 sm:p-8 flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center mb-6 border border-indigo-500/20">
                   <User className="text-indigo-400" size={24} />
@@ -92,11 +101,17 @@ export function BentoGridSection() {
                 </button>
               </div>
             </SpotlightCard>
+            </div>
           </Reveal>
 
           {/* Current Role Tile */}
           <Reveal className="md:col-span-1 lg:col-span-2 flex" delay={0.2}>
-            <SpotlightCard className="w-full h-full p-7 sm:p-8 flex flex-col justify-center relative overflow-hidden group">
+            <div
+              data-tour-section="about"
+              data-tour-label="<Focus.Card />"
+              className="w-full h-full flex"
+            >
+              <SpotlightCard className="w-full h-full p-7 sm:p-8 flex flex-col justify-center relative overflow-hidden group">
               <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-cyan-500/10 to-transparent blur-3xl rounded-full translate-x-1/2 -translate-y-1/2" />
               <Briefcase className="text-cyan-400 mb-4" size={24} />
               <h3 className="text-white/50 text-xs uppercase tracking-wider mb-2">
@@ -116,11 +131,17 @@ export function BentoGridSection() {
                 <ArrowUpRight size={18} />
               </a>
             </SpotlightCard>
+            </div>
           </Reveal>
 
           {/* Core Skills Tile */}
           <Reveal className="md:col-span-2 lg:col-span-1 flex" delay={0.3}>
-            <SpotlightCard className="w-full h-full p-7 flex flex-col justify-between">
+            <div
+              data-tour-section="about"
+              data-tour-label="<Stack.Card />"
+              className="w-full h-full flex"
+            >
+              <SpotlightCard className="w-full h-full p-7 flex flex-col justify-between">
               <div>
                 <Code2 className="text-purple-400 mb-5" size={24} />
                 <h3 className="text-xl font-bold text-white mb-5">Tech Arsenal</h3>
@@ -146,11 +167,17 @@ export function BentoGridSection() {
                 <ArrowUpRight size={13} />
               </a>
             </SpotlightCard>
+            </div>
           </Reveal>
 
           {/* Education Tile */}
           <Reveal className="md:col-span-1 lg:col-span-1 flex" delay={0.4}>
-            <SpotlightCard className="w-full h-full p-7 flex flex-col justify-center">
+            <div
+              data-tour-section="about"
+              data-tour-label="<Education.Card />"
+              className="w-full h-full flex"
+            >
+              <SpotlightCard className="w-full h-full p-7 flex flex-col justify-center">
               <GraduationCap className="text-fuchsia-400 mb-4" size={24} />
               <h3 className="text-white/50 text-xs uppercase tracking-wider mb-2">
                 Education
@@ -167,6 +194,7 @@ export function BentoGridSection() {
                 <span className="text-cyan-400">{primaryDegree.grade}</span>
               </div>
             </SpotlightCard>
+            </div>
           </Reveal>
         </div>
       </div>

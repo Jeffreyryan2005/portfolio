@@ -40,11 +40,15 @@ export function Certifications() {
   return (
     <section
       id="achievements"
-      className="relative w-full overflow-hidden py-24 px-6 bg-[#030303] scroll-mt-20"
+      className="relative w-full overflow-hidden py-24 px-6 bg-[#030303] scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
-        <div className="mb-16">
+        <div
+          data-tour-section="achievements"
+          data-tour-label="<Recognition.Header />"
+          className="mb-16 w-fit max-w-full"
+        >
           <KineticHeading
             as="h2"
             className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-4"
@@ -80,6 +84,8 @@ export function Certifications() {
               return (
                 <motion.div
                   key={achievement.id}
+                  data-tour-section="achievements"
+                  data-tour-label="<Award.Card />"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -114,7 +120,11 @@ export function Certifications() {
             Certifications
           </motion.h3>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            data-tour-section="achievements"
+            data-tour-label="<Certifications.Grid />"
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {certificationsData.map((cert, i) => {
               const Icon = certIconMap[cert.icon] || Award;
               return (

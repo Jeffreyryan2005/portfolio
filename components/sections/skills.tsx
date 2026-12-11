@@ -48,12 +48,16 @@ export function Skills() {
   return (
     <section
       id="skills"
-      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#0a0a0f] scroll-mt-20"
+      className="relative w-full overflow-hidden py-16 md:py-24 px-6 bg-[#0a0a0f] scroll-mt-24"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,rgba(0,0,0,0)_70%)] pointer-events-none" />
 
       <div className="mx-auto max-w-[85rem] relative z-10" ref={containerRef}>
-        <div className="mb-16 flex flex-col items-start text-left">
+        <div
+          data-tour-section="skills"
+          data-tour-label="<Skills.Header />"
+          className="mb-16 flex flex-col items-start text-left w-fit max-w-full"
+        >
           <KineticHeading
             as="h2"
             className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-6"
@@ -82,6 +86,8 @@ export function Skills() {
             return (
               <motion.div
                 key={category.category}
+                data-tour-section="skills"
+                data-tour-label={`<Skill.${category.category.split(" ")[0]} />`}
                 variants={cardVariants}
                 className="group relative flex flex-col justify-start rounded-[1.75rem] bg-[#050505] border border-white/10 p-7 transition-all duration-500 hover:border-cyan-400/25 hover:bg-[#08080e] hover:shadow-[0_20px_60px_-15px_rgba(6,182,212,0.08)]"
               >

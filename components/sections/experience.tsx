@@ -11,11 +11,15 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative w-full overflow-hidden py-24 px-6 bg-[#030303] scroll-mt-20"
+      className="relative w-full overflow-hidden py-24 px-6 bg-[#030303] scroll-mt-24"
     >
       <div className="mx-auto max-w-5xl">
         {/* Section Header */}
-        <div className="mb-20">
+        <div
+          data-tour-section="experience"
+          data-tour-label="<Experience.Header />"
+          className="mb-20 w-fit max-w-full"
+        >
           <KineticHeading
             as="h2"
             className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-6"
@@ -41,6 +45,8 @@ export function Experience() {
             {experienceData.map((exp, i) => (
               <motion.div
                 key={exp.id}
+                data-tour-section="experience"
+                data-tour-label={`<Role.${exp.company.split(" ")[0]} />`}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: i * 0.08, ease: [0.25, 1, 0.5, 1] }}

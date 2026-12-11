@@ -30,62 +30,74 @@ export function Contact() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
       <div className="mx-auto max-w-[85rem] relative z-10 flex flex-col items-center text-center">
-        <FooterSwarm />
-
-        <KineticHeading
-          as="h2"
-          className="text-5xl md:text-7xl lg:text-[6.5rem] font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-8 leading-[0.95] justify-center"
+        <div
+          data-tour-section="contact"
+          data-tour-label="<CursorSwarm.JR.DEV />"
+          className="w-full"
         >
-          Let&apos;s Build.
-        </KineticHeading>
+          <FooterSwarm />
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 1, 0.5, 1] }}
-          viewport={{ once: true }}
-          className="text-lg md:text-2xl text-white/60 max-w-[46ch] font-light mb-12 leading-relaxed"
+        <div
+          data-tour-section="contact"
+          data-tour-label="<Contact.CTA />"
+          className="flex flex-col items-center text-center w-fit max-w-full"
         >
-          Currently open for new opportunities. Whether you have an engineering role, project idea, or just want to say hi, I&apos;d love to connect.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 1, 0.5, 1] }}
-          viewport={{ once: true }}
-          className="flex flex-wrap items-center justify-center gap-4"
-        >
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className="group relative inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-bold text-black transition-all duration-300 hover:scale-[1.02] hover:bg-cyan-50 shadow-[0_0_40px_-10px_rgba(255,255,255,0.2)]"
+          <KineticHeading
+            as="h2"
+            className="text-5xl md:text-7xl lg:text-[6.5rem] font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-8 leading-[0.95] justify-center"
           >
-            <Mail size={18} />
-            <span>Get in Touch</span>
-            <ArrowRight
-              size={18}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </a>
+            Let&apos;s Build.
+          </KineticHeading>
 
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-4 text-sm font-medium text-white/80 transition-all hover:border-cyan-400/50 hover:text-white cursor-pointer"
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 1, 0.5, 1] }}
+            viewport={{ once: true }}
+            className="text-lg md:text-2xl text-white/60 max-w-[46ch] font-light mb-12 leading-relaxed"
           >
-            {copied ? (
-              <>
-                <Check size={16} className="text-emerald-400" />
-                <span className="text-emerald-300">Email Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy size={16} className="text-cyan-400" />
-                <span>{siteConfig.email}</span>
-              </>
-            )}
-          </button>
-        </motion.div>
+            Currently open for new opportunities. Whether you have an engineering role, project idea, or just want to say hi, I&apos;d love to connect.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 1, 0.5, 1] }}
+            viewport={{ once: true }}
+            className="flex flex-wrap items-center justify-center gap-4"
+          >
+            <a
+              href={`mailto:${siteConfig.email}`}
+              className="group relative inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-sm font-bold text-black transition-all duration-300 hover:scale-[1.02] hover:bg-cyan-50 shadow-[0_0_40px_-10px_rgba(255,255,255,0.2)]"
+            >
+              <Mail size={18} />
+              <span>Get in Touch</span>
+              <ArrowRight
+                size={18}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-4 text-sm font-medium text-white/80 transition-all hover:border-cyan-400/50 hover:text-white cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check size={16} className="text-emerald-400" />
+                  <span className="text-emerald-300">Email Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={16} className="text-cyan-400" />
+                  <span>{siteConfig.email}</span>
+                </>
+              )}
+            </button>
+          </motion.div>
+        </div>
 
         <footer className="mt-28 pt-12 relative w-full flex flex-col items-center gap-10">
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
