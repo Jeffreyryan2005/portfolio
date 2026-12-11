@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
 import { ACCENT_THEMES, type AccentTheme } from "@/lib/theme";
@@ -12,136 +12,87 @@ interface SwarmBuilderProps {
   finalTheme?: AccentTheme;
 }
 
-interface AgentCursor {
+interface TargetConfig {
   id: string;
-  label: string;
+  tag: string;
+  padX: number;
+  padY: number;
   color: string;
-  xFrames: string[];
-  yFrames: string[];
+  rounded: string;
   delay: number;
 }
 
-const AGENT_CURSORS: AgentCursor[] = [
+const TARGET_CONFIGS: TargetConfig[] = [
   {
-    id: "c1",
-    label: "layout-bot",
-    color: "#06b6d4",
-    xFrames: ["12vw", "24vw", "48vw", "30vw"],
-    yFrames: ["18vh", "12vh", "8vh", "22vh"],
-    delay: 0,
-  },
-  {
-    id: "c2",
-    label: "type-smith",
-    color: "#8b5cf6",
-    xFrames: ["84vw", "28vw", "18vw", "42vw"],
-    yFrames: ["22vh", "44vh", "38vh", "46vh"],
-    delay: 0.06,
-  },
-  {
-    id: "c3",
-    label: "token-picker",
-    color: "#f59e0b",
-    xFrames: ["72vw", "50vw", "48vw", "50vw"],
-    yFrames: ["78vh", "22vh", "22vh", "22vh"],
-    delay: 0.1,
-  },
-  {
-    id: "c4",
-    label: "frame-crop",
-    color: "#ec4899",
-    xFrames: ["90vw", "72vw", "76vw", "68vw"],
-    yFrames: ["14vh", "48vh", "42vh", "52vh"],
+    id: "navbar",
+    tag: "<Navbar />",
+    padX: 12,
+    padY: 8,
+    color: "border-cyan-400/55 text-cyan-300",
+    rounded: "rounded-xl",
     delay: 0.08,
   },
   {
-    id: "c5",
-    label: "grid-snap",
-    color: "#10b981",
-    xFrames: ["8vw", "16vw", "26vw", "18vw"],
-    yFrames: ["82vh", "62vh", "56vh", "68vh"],
-    delay: 0.16,
-  },
-  {
-    id: "c6",
-    label: "framer-engine",
-    color: "#38bdf8",
-    xFrames: ["56vw", "36vw", "22vw", "34vw"],
-    yFrames: ["88vh", "70vh", "74vh", "72vh"],
-    delay: 0.1,
-  },
-  {
-    id: "c7",
-    label: "api-architect",
-    color: "#a855f7",
-    xFrames: ["45vw", "66vw", "74vw", "58vw"],
-    yFrames: ["10vh", "22vh", "58vh", "40vh"],
-    delay: 0.14,
-  },
-  {
-    id: "c8",
-    label: "qa-runner",
-    color: "#22d3ee",
-    xFrames: ["20vw", "48vw", "60vw", "46vw"],
-    yFrames: ["85vh", "54vh", "46vh", "60vh"],
-    delay: 0.2,
-  },
-  {
-    id: "c9",
-    label: "shader-fx",
-    color: "#f43f5e",
-    xFrames: ["78vw", "62vw", "40vw", "62vw"],
-    yFrames: ["84vh", "64vh", "30vh", "66vh"],
-    delay: 0.18,
-  },
-  {
-    id: "c10",
-    label: "a11y-check",
-    color: "#34d399",
-    xFrames: ["6vw", "32vw", "54vw", "24vw"],
-    yFrames: ["42vh", "32vh", "18vh", "54vh"],
+    id: "hero-headline",
+    tag: "<Hero.Headline />",
+    padX: 14,
+    padY: 10,
+    color: "border-violet-400/55 text-violet-300",
+    rounded: "rounded-xl",
     delay: 0.22,
   },
+  {
+    id: "hero-badges",
+    tag: "<StackBadges />",
+    padX: 10,
+    padY: 6,
+    color: "border-sky-400/55 text-sky-300",
+    rounded: "rounded-full",
+    delay: 0.34,
+  },
+  {
+    id: "hero-portrait",
+    tag: "<Portrait.Frame />",
+    padX: 0,
+    padY: 0,
+    color: "border-pink-400/55 text-pink-300",
+    rounded: "rounded-2xl",
+    delay: 0.42,
+  },
+  {
+    id: "hero-cta",
+    tag: "<MagneticCTA />",
+    padX: 10,
+    padY: 8,
+    color: "border-emerald-400/55 text-emerald-300",
+    rounded: "rounded-2xl",
+    delay: 0.54,
+  },
 ];
 
-interface WireframeBox {
+interface MeasuredBox {
   id: string;
   tag: string;
-  className: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  rawWidth: number;
+  rawHeight: number;
   color: string;
+  rounded: string;
   delay: number;
+  labelInside?: boolean;
 }
 
-const WIREFRAMES: WireframeBox[] = [
-  {
-    id: "wf-nav",
-    tag: "<Navbar /> · 1360×64",
-    className: "top-8 left-4 right-4 md:left-10 md:right-10 h-14",
-    color: "border-cyan-400/50 text-cyan-300",
-    delay: 0.12,
-  },
-  {
-    id: "wf-hero-text",
-    tag: "<Hero.Headline /> · Space Grotesk",
-    className: "top-[24%] left-6 right-6 lg:left-[8%] lg:right-[48%] h-[42%]",
-    color: "border-violet-400/50 text-violet-300",
-    delay: 0.3,
-  },
-  {
-    id: "wf-hero-portrait",
-    tag: "<Portrait.Frame /> · 300×344",
-    className: "top-[18%] right-10 hidden lg:block w-[300px] h-[344px] rounded-2xl",
-    color: "border-pink-400/50 text-pink-300",
-    delay: 0.45,
-  },
-  {
-    id: "wf-cta",
-    tag: "<MagneticCTA /> · interactive",
-    className: "bottom-[14%] left-6 lg:left-[8%] w-64 h-14",
-    color: "border-emerald-400/50 text-emerald-300",
-    delay: 0.6,
-  },
-];
+interface DynamicCursor {
+  id: string;
+  label: string;
+  color: string;
+  xFrames: number[];
+  yFrames: number[];
+  delay: number;
+}
 
 const SWARM_COLORS = ["#06b6d4", "#8b5cf6", "#38bdf8", "#ec4899", "#10b981", "#f59e0b"];
 
@@ -288,6 +239,201 @@ export function SwarmBuilder({
   const [phase, setPhase] = useState<"wireframe" | "tokens" | "finale">("wireframe");
   const [progress, setProgress] = useState(14);
   const [activeSwatchIdx, setActiveSwatchIdx] = useState(0);
+  const [boxes, setBoxes] = useState<MeasuredBox[]>([]);
+  const [cursors, setCursors] = useState<DynamicCursor[]>([]);
+
+  const measureLayout = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const measured: MeasuredBox[] = [];
+
+    for (const cfg of TARGET_CONFIGS) {
+      const el = document.querySelector(`[data-swarm-id="${cfg.id}"]`) as HTMLElement | null;
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) continue;
+
+      const left = Math.max(8, rect.left - cfg.padX);
+      const top = Math.max(6, rect.top - cfg.padY);
+      const width = Math.min(vw - left - 8, rect.width + cfg.padX * 2);
+      const height = rect.height + cfg.padY * 2;
+
+      measured.push({
+        id: cfg.id,
+        tag: `${cfg.tag} · ${Math.round(rect.width)}×${Math.round(rect.height)}`,
+        left,
+        top,
+        width,
+        height,
+        rawWidth: Math.round(rect.width),
+        rawHeight: Math.round(rect.height),
+        color: cfg.color,
+        rounded: cfg.rounded,
+        delay: cfg.delay,
+        labelInside: top < 28,
+      });
+    }
+
+    setBoxes(measured);
+
+    // Derive exact cursor waypoints targeting measured DOM boxes
+    const byId = Object.fromEntries(measured.map((b) => [b.id, b]));
+    const nav = byId["navbar"];
+    const headline = byId["hero-headline"];
+    const badges = byId["hero-badges"];
+    const portrait = byId["hero-portrait"];
+    const cta = byId["hero-cta"];
+
+    const dynamicCursors: DynamicCursor[] = [
+      {
+        id: "c1",
+        label: "layout-bot",
+        color: "#06b6d4",
+        xFrames: [
+          vw * 0.14,
+          nav ? nav.left + nav.width * 0.28 : vw * 0.25,
+          nav ? nav.left + nav.width * 0.55 : vw * 0.5,
+          nav ? nav.left + nav.width * 0.35 : vw * 0.32,
+        ],
+        yFrames: [
+          vh * 0.18,
+          nav ? nav.top + nav.height + 4 : vh * 0.12,
+          nav ? nav.top + nav.height * 0.5 : vh * 0.08,
+          nav ? nav.top + nav.height + 6 : vh * 0.14,
+        ],
+        delay: 0,
+      },
+      {
+        id: "c2",
+        label: "type-smith",
+        color: "#8b5cf6",
+        xFrames: [
+          vw * 0.82,
+          headline ? headline.left + headline.width * 0.65 : vw * 0.35,
+          headline ? headline.left + headline.width * 0.25 : vw * 0.2,
+          headline ? headline.left + headline.width * 0.52 : vw * 0.38,
+        ],
+        yFrames: [
+          vh * 0.24,
+          headline ? headline.top + headline.height * 0.35 : vh * 0.4,
+          headline ? headline.top + headline.height * 0.72 : vh * 0.48,
+          headline ? headline.top + headline.height * 0.52 : vh * 0.44,
+        ],
+        delay: 0.06,
+      },
+      {
+        id: "c3",
+        label: "frame-crop",
+        color: "#ec4899",
+        xFrames: [
+          vw * 0.9,
+          portrait ? portrait.left + portrait.width * 0.12 : vw * 0.72,
+          portrait ? portrait.left + portrait.width * 0.86 : vw * 0.78,
+          portrait ? portrait.left + portrait.width * 0.2 : vw * 0.7,
+        ],
+        yFrames: [
+          vh * 0.14,
+          portrait ? portrait.top + portrait.height * 0.2 : vh * 0.4,
+          portrait ? portrait.top + portrait.height * 0.78 : vh * 0.55,
+          portrait ? portrait.top + portrait.height * 0.68 : vh * 0.5,
+        ],
+        delay: 0.08,
+      },
+      {
+        id: "c4",
+        label: "grid-snap",
+        color: "#10b981",
+        xFrames: [
+          vw * 0.1,
+          badges ? badges.left + badges.width * 0.3 : vw * 0.2,
+          badges ? badges.left + badges.width * 0.8 : vw * 0.32,
+          badges ? badges.left + badges.width * 0.5 : vw * 0.26,
+        ],
+        yFrames: [
+          vh * 0.8,
+          badges ? badges.top + badges.height * 0.5 : vh * 0.6,
+          badges ? badges.top + badges.height * 0.5 : vh * 0.6,
+          badges ? badges.top + badges.height + 6 : vh * 0.63,
+        ],
+        delay: 0.14,
+      },
+      {
+        id: "c5",
+        label: "framer-engine",
+        color: "#38bdf8",
+        xFrames: [
+          vw * 0.58,
+          cta ? cta.left + cta.width * 0.2 : vw * 0.2,
+          cta ? cta.left + cta.width * 0.75 : vw * 0.36,
+          cta ? cta.left + cta.width * 0.45 : vw * 0.28,
+        ],
+        yFrames: [
+          vh * 0.88,
+          cta ? cta.top + cta.height * 0.4 : vh * 0.72,
+          cta ? cta.top + cta.height * 0.6 : vh * 0.74,
+          cta ? cta.top + cta.height + 6 : vh * 0.76,
+        ],
+        delay: 0.1,
+      },
+      {
+        id: "c6",
+        label: "a11y-check",
+        color: "#34d399",
+        xFrames: [
+          vw * 0.08,
+          headline ? headline.left + headline.width * 0.85 : vw * 0.44,
+          portrait ? portrait.left + portrait.width * 0.5 : vw * 0.68,
+          headline ? headline.left + headline.width * 0.4 : vw * 0.3,
+        ],
+        yFrames: [
+          vh * 0.46,
+          headline ? headline.top + 12 : vh * 0.32,
+          portrait ? portrait.top + 14 : vh * 0.3,
+          vh * 0.56,
+        ],
+        delay: 0.18,
+      },
+      {
+        id: "c7",
+        label: "qa-runner",
+        color: "#22d3ee",
+        xFrames: [
+          vw * 0.22,
+          cta ? cta.left + cta.width * 0.9 : vw * 0.45,
+          vw * 0.56,
+          vw * 0.48,
+        ],
+        yFrames: [
+          vh * 0.84,
+          cta ? cta.top + cta.height * 0.5 : vh * 0.7,
+          vh * 0.46,
+          vh * 0.58,
+        ],
+        delay: 0.2,
+      },
+      {
+        id: "c8",
+        label: "shader-fx",
+        color: "#f43f5e",
+        xFrames: [
+          vw * 0.76,
+          portrait ? portrait.left - 24 : vw * 0.62,
+          vw * 0.44,
+          vw * 0.6,
+        ],
+        yFrames: [
+          vh * 0.84,
+          portrait ? portrait.top + portrait.height * 0.85 : vh * 0.65,
+          vh * 0.34,
+          vh * 0.64,
+        ],
+        delay: 0.16,
+      },
+    ];
+
+    setCursors(dynamicCursors);
+  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -298,50 +444,56 @@ export function SwarmBuilder({
       return;
     }
 
+    // Measure immediately and once after initial layout/fonts settle
+    const raf = requestAnimationFrame(measureLayout);
+    const remeasureTimer = setTimeout(measureLayout, 180);
+    window.addEventListener("resize", measureLayout);
+
     const t0 = setTimeout(() => {
       setPhase("wireframe");
       setProgress(14);
       setActiveSwatchIdx(0);
     }, 0);
 
-    // Phase 2: Color picker demonstration cycling Violet -> Emerald -> Amber -> finalTheme
     const t1 = setTimeout(() => {
       setPhase("tokens");
       setProgress(52);
       setActiveSwatchIdx(1);
       onPreviewTheme?.(ACCENT_THEMES[1]);
-    }, 900);
+    }, 950);
 
     const tSwatch2 = setTimeout(() => {
       setProgress(68);
       setActiveSwatchIdx(2);
       onPreviewTheme?.(ACCENT_THEMES[2]);
-    }, 1300);
+    }, 1350);
 
     const tSwatch3 = setTimeout(() => {
       setProgress(82);
       setActiveSwatchIdx(3);
       onPreviewTheme?.(ACCENT_THEMES[3]);
-    }, 1700);
+    }, 1750);
 
     const tSwatchFinal = setTimeout(() => {
       const targetIndex = ACCENT_THEMES.findIndex((t) => t.id === finalTheme.id);
       setActiveSwatchIdx(targetIndex >= 0 ? targetIndex : 0);
       setProgress(92);
       onPreviewTheme?.(finalTheme);
-    }, 2100);
+    }, 2150);
 
-    // Phase 3: Finale swarm burst
     const t2 = setTimeout(() => {
       setPhase("finale");
       setProgress(100);
-    }, 2450);
+    }, 2500);
 
     const t3 = setTimeout(() => {
       onComplete();
-    }, 3650);
+    }, 3680);
 
     return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(remeasureTimer);
+      window.removeEventListener("resize", measureLayout);
       clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(tSwatch2);
@@ -350,7 +502,7 @@ export function SwarmBuilder({
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [active, prefersReducedMotion, onComplete, onPreviewTheme, finalTheme]);
+  }, [active, prefersReducedMotion, onComplete, onPreviewTheme, finalTheme, measureLayout]);
 
   const handleSkip = () => {
     onPreviewTheme?.(finalTheme);
@@ -367,7 +519,7 @@ export function SwarmBuilder({
           className={`fixed inset-0 z-[90] overflow-hidden transition-colors duration-300 ${
             phase === "tokens"
               ? "bg-[#030303]/60 backdrop-blur-[1.5px]"
-              : "bg-[#030303]/78 backdrop-blur-[2.5px]"
+              : "bg-[#030303]/76 backdrop-blur-[2px]"
           }`}
           aria-live="polite"
           aria-label="Portfolio swarm build animation"
@@ -378,25 +530,35 @@ export function SwarmBuilder({
             aria-hidden="true"
           />
 
-          {/* Wireframe Blueprint Frames */}
-          {WIREFRAMES.map((wf) => (
+          {/* Pixel-accurate DOM-measured Wireframe Boxes */}
+          {boxes.map((box) => (
             <motion.div
-              key={wf.id}
-              initial={{ opacity: 0, scale: 0.96 }}
+              key={box.id}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{
                 opacity: phase === "finale" ? 0 : phase === "tokens" ? 0.55 : 1,
                 scale: 1,
               }}
-              transition={{ duration: 0.38, delay: wf.delay, ease: [0.16, 1, 0.3, 1] }}
-              className={`pointer-events-none absolute border border-dashed ${wf.color} ${wf.className}`}
+              transition={{ duration: 0.35, delay: box.delay, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                left: box.left,
+                top: box.top,
+                width: box.width,
+                height: box.height,
+              }}
+              className={`pointer-events-none fixed border border-dashed ${box.rounded} ${box.color}`}
             >
               <span className="absolute -left-1 -top-1 h-2 w-2 border border-current bg-[#030303]" />
               <span className="absolute -right-1 -top-1 h-2 w-2 border border-current bg-[#030303]" />
               <span className="absolute -bottom-1 -left-1 h-2 w-2 border border-current bg-[#030303]" />
               <span className="absolute -bottom-1 -right-1 h-2 w-2 border border-current bg-[#030303]" />
 
-              <span className="absolute -top-6 left-0 rounded bg-[#0a0a12]/90 px-2 py-0.5 font-mono text-[10px] tracking-wider border border-current/30">
-                {wf.tag}
+              <span
+                className={`absolute left-0 rounded bg-[#0a0a12]/95 px-2 py-0.5 font-mono text-[10px] tracking-wider border border-current/30 whitespace-nowrap ${
+                  box.labelInside ? "top-1.5 left-2" : "-top-6"
+                }`}
+              >
+                {box.tag}
               </span>
             </motion.div>
           ))}
@@ -462,16 +624,16 @@ export function SwarmBuilder({
             )}
           </AnimatePresence>
 
-          {/* Multiplayer Named Cursors */}
+          {/* Dynamically-targeted Multiplayer Cursors */}
           {phase !== "finale" &&
-            AGENT_CURSORS.map((cursor) => (
+            cursors.map((cursor) => (
               <motion.div
                 key={cursor.id}
                 initial={{ x: cursor.xFrames[0], y: cursor.yFrames[0], opacity: 0 }}
                 animate={{
                   x: cursor.xFrames,
                   y: cursor.yFrames,
-                  opacity: phase === "tokens" && cursor.id === "c3" ? 0 : [0, 1, 1, 0.85],
+                  opacity: [0, 1, 1, 0.88],
                 }}
                 transition={{
                   duration: 2.2,
@@ -495,7 +657,7 @@ export function SwarmBuilder({
                   />
                 </svg>
                 <span
-                  className="ml-3 -mt-1 inline-block rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold text-[#030303] shadow-md"
+                  className="ml-3 -mt-1 inline-block rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold text-[#030303] shadow-md whitespace-nowrap"
                   style={{ backgroundColor: cursor.color }}
                 >
                   {cursor.label}
@@ -529,7 +691,7 @@ export function SwarmBuilder({
             <button
               type="button"
               onClick={handleSkip}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
             >
               <span>Skip</span>
               <X size={12} />

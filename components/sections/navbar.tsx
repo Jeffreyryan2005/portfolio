@@ -2,15 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, Play, X } from "lucide-react";
+import { Menu, Play, Compass, X } from "lucide-react";
 import { navLinks } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
   onReplayBuild?: () => void;
+  onStartTour?: () => void;
+  isTourActive?: boolean;
 }
 
-export function Navbar({ onReplayBuild }: NavbarProps) {
+export function Navbar({ onReplayBuild, onStartTour, isTourActive }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -68,7 +70,10 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
         )}
         aria-label="Primary navigation"
       >
-        <div className="mx-auto flex w-full max-w-[85rem] items-center justify-between px-6">
+        <div
+          data-swarm-id="navbar"
+          className="mx-auto flex w-full max-w-[85rem] items-center justify-between px-6"
+        >
           <motion.button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -111,12 +116,12 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2">
             {onReplayBuild && (
               <button
                 type="button"
                 onClick={onReplayBuild}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono font-medium text-white/85 whitespace-nowrap transition-all hover:border-white/35 hover:bg-white/10 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-mono font-medium text-white/85 whitespace-nowrap transition-all hover:border-white/35 hover:bg-white/10 hover:text-white cursor-pointer"
                 title="Replay multiplayer swarm build animation"
               >
                 <Play
@@ -127,10 +132,26 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
                 <span>Swarm Build</span>
               </button>
             )}
+            {onStartTour && (
+              <button
+                type="button"
+                onClick={onStartTour}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-mono font-medium whitespace-nowrap transition-all cursor-pointer",
+                  isTourActive
+                    ? "border-white/45 bg-white/15 text-white"
+                    : "border-white/15 bg-white/[0.04] text-white/85 hover:border-white/35 hover:bg-white/10 hover:text-white"
+                )}
+                title="Start optional auto-scrolling guided tour"
+              >
+                <Compass size={12} style={{ color: "var(--accent-primary)" }} />
+                <span>Guided Tour</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => scrollTo("#contact")}
-              className="rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-white/85 whitespace-nowrap transition-all hover:border-cyan-400/50 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+              className="rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white/85 whitespace-nowrap transition-all hover:border-cyan-400/50 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.15)] cursor-pointer"
             >
               Get in Touch
             </button>
@@ -172,19 +193,38 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
                   {link.label}
                 </motion.button>
               ))}
-              {onReplayBuild && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onReplayBuild();
-                  }}
-                  className="mt-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-5 py-2.5 text-sm font-mono text-cyan-300"
-                >
-                  <Play size={14} className="fill-current" />
-                  <span>Replay Swarm Build</span>
-                </button>
-              )}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                {onReplayBuild && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onReplayBuild();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-mono text-white/90"
+                  >
+                    <Play
+                      size={14}
+                      className="fill-current"
+                      style={{ color: "var(--accent-primary)" }}
+                    />
+                    <span>Swarm Build</span>
+                  </button>
+                )}
+                {onStartTour && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onStartTour();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-mono text-white/90"
+                  >
+                    <Compass size={14} style={{ color: "var(--accent-primary)" }} />
+                    <span>Guided Tour</span>
+                  </button>
+                )}
+              </div>
             </nav>
           </motion.div>
         )}

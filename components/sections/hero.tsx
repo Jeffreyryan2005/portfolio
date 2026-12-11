@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { Play } from "lucide-react";
+import { Compass, Play } from "lucide-react";
 import { siteConfig } from "@/lib/data";
 import { ACCENT_THEMES, type AccentTheme } from "@/lib/theme";
 import { MagneticButton } from "@/components/ui/magnetic-button";
@@ -11,12 +11,14 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
 interface HeroProps {
   onReplayBuild?: () => void;
+  onStartTour?: () => void;
   selectedTheme?: AccentTheme;
   onSelectTheme?: (theme: AccentTheme) => void;
 }
 
 export function Hero({
   onReplayBuild,
+  onStartTour,
   selectedTheme = ACCENT_THEMES[0],
   onSelectTheme,
 }: HeroProps) {
@@ -84,19 +86,38 @@ export function Hero({
                 <span>Replay Build</span>
               </button>
             )}
+
+            {onStartTour && (
+              <button
+                type="button"
+                onClick={onStartTour}
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-white/85"
+              >
+                <Compass size={11} style={{ color: "var(--accent-primary)" }} />
+                <span>Tour</span>
+              </button>
+            )}
           </div>
 
-          <h1 className="mb-4 sm:mb-6 text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-white font-[family-name:var(--font-space-grotesk)] leading-[0.95]">
-            <span className="block text-white/70">Hi, I&apos;m</span>
-            <span className="block text-white">Jeffrey Ryan.</span>
-          </h1>
+          <div
+            data-swarm-id="hero-headline"
+            className="flex flex-col items-center lg:items-start w-fit max-w-full"
+          >
+            <h1 className="mb-4 sm:mb-6 text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-white font-[family-name:var(--font-space-grotesk)] leading-[0.95]">
+              <span className="block text-white/70">Hi, I&apos;m</span>
+              <span className="block text-white">Jeffrey Ryan.</span>
+            </h1>
 
-          <div className="text-lg sm:text-2xl text-white/60 mb-4 sm:mb-6 max-w-xl font-light tracking-normal leading-snug min-h-[2rem]">
-            <TypingEffect words={siteConfig.heroSubtitles} />
+            <div className="text-lg sm:text-2xl text-white/60 mb-4 sm:mb-6 max-w-xl font-light tracking-normal leading-snug min-h-[2rem]">
+              <TypingEffect words={siteConfig.heroSubtitles} />
+            </div>
           </div>
 
           {/* Mini Tech Badges */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-5 sm:mb-7">
+          <div
+            data-swarm-id="hero-badges"
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-5 sm:mb-7"
+          >
             {["Next.js", "TypeScript", "AWS", "AI Systems"].map((tech) => (
               <span
                 key={tech}
@@ -111,7 +132,10 @@ export function Hero({
             {siteConfig.resumeTagline}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full sm:w-auto">
+          <div
+            data-swarm-id="hero-cta"
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 w-fit"
+          >
             <MagneticButton
               onClick={() => scrollTo("projects")}
               className="px-7 py-3 sm:px-8 sm:py-3.5 text-sm before:hover:opacity-40"
@@ -145,7 +169,10 @@ export function Hero({
           transition={{ duration: 0.65, ease: [0.25, 1, 0.5, 1] }}
           className="relative flex items-center justify-center shrink-0"
         >
-          <div className="relative w-44 h-52 sm:w-64 sm:h-[296px] md:w-[300px] md:h-[344px] rounded-2xl overflow-hidden bg-[#16181c] border border-white/10 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)]">
+          <div
+            data-swarm-id="hero-portrait"
+            className="relative w-44 h-52 sm:w-64 sm:h-[296px] md:w-[300px] md:h-[344px] rounded-2xl overflow-hidden bg-[#16181c] border border-white/10 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.9)]"
+          >
             <Image
               src="/profile-editorial.png"
               alt={siteConfig.fullName}
