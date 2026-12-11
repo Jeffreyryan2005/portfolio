@@ -1,11 +1,16 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, Play, X } from "lucide-react";
 import { navLinks } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-export function Navbar() {
+interface NavbarProps {
+  onReplayBuild?: () => void;
+}
+
+export function Navbar({ onReplayBuild }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -14,19 +19,30 @@ export function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
 
-      const sections = navLinks.map((link) => link.href.replace("#", ""));
-      for (const section of sections.reverse()) {
-        const el = document.getElementById(section);
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      if (nearBottom) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const sectionIds = [...navLinks].map((link) => link.href.replace("#", "")).reverse();
+      let found = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 150) {
-            setActiveSection(section);
+          if (rect.top <= 180) {
+            found = id;
             break;
           }
         }
       }
+      setActiveSection(found);
     };
-    window.addEventListener("scroll", handleScroll);
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -43,60 +59,81 @@ export function Navbar() {
       <motion.nav
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
         className={cn(
-          "fixed top-0 left-0 right-0 w-full z-50 transition-all duration-500",
+          "fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300",
           isScrolled
-            ? "py-5 bg-[#050505]/60 backdrop-blur-xl border-b border-white/5"
-            : "py-7 bg-transparent"
+            ? "py-4 bg-[#030303]/85 backdrop-blur-xl border-b border-white/[0.08]"
+            : "py-6 bg-transparent"
         )}
+        aria-label="Primary navigation"
       >
         <div className="mx-auto flex w-full max-w-[85rem] items-center justify-between px-6">
           <motion.button
+            type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="text-lg font-bold tracking-tight text-white font-[family-name:var(--font-space-grotesk)]"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            aria-label="Scroll to top"
           >
             JR<span className="text-cyan-400">.</span>
           </motion.button>
 
-          <div className="hidden md:flex items-center gap-2">
-            {navLinks.map((link) => (
-              <button
-                key={link.href}
-                onClick={() => scrollTo(link.href)}
-                className={cn(
-                  "relative px-4 py-2 text-sm font-medium transition-colors duration-300",
-                  activeSection === link.href.replace("#", "")
-                    ? "text-white"
-                    : "text-white/50 hover:text-white/90"
-                )}
-              >
-                {link.label}
-                {activeSection === link.href.replace("#", "") && (
-                  <motion.div
-                    layoutId="activeSection"
-                    className="absolute bottom-0 left-2 right-2 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-              </button>
-            ))}
+          <div className="hidden lg:flex items-center gap-1.5">
+            {navLinks.map((link) => {
+              const id = link.href.replace("#", "");
+              const isActive = activeSection === id;
+              return (
+                <button
+                  key={link.href}
+                  type="button"
+                  onClick={() => scrollTo(link.href)}
+                  className={cn(
+                    "relative px-3.5 py-2 text-sm font-medium transition-colors duration-200 rounded-full whitespace-nowrap",
+                    isActive ? "text-white" : "text-white/55 hover:text-white/95"
+                  )}
+                >
+                  {link.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeSection"
+                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-cyan-400/80 to-violet-400/80"
+                      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="hidden md:block">
+          <div className="hidden lg:flex items-center gap-2.5">
+            {onReplayBuild && (
+              <button
+                type="button"
+                onClick={onReplayBuild}
+                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/[0.08] px-3.5 py-2 text-xs font-mono font-medium text-cyan-300 whitespace-nowrap transition-all hover:border-cyan-400/60 hover:bg-cyan-500/15 hover:text-white"
+                title="Replay multiplayer swarm build animation"
+              >
+                <Play size={11} className="fill-current" />
+                <span>Swarm Build</span>
+              </button>
+            )}
             <button
+              type="button"
               onClick={() => scrollTo("#contact")}
-              className="rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-white/80 transition-all hover:border-cyan-400/50 hover:text-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+              className="rounded-full border border-white/20 px-5 py-2 text-sm font-medium text-white/85 whitespace-nowrap transition-all hover:border-cyan-400/50 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.15)]"
             >
               Get in Touch
             </button>
           </div>
 
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden text-white/80 hover:text-white transition-colors p-1"
+            className="lg:hidden text-white/80 hover:text-white transition-colors p-1.5"
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -109,23 +146,37 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-[#0a0a0f]/95 backdrop-blur-2xl flex flex-col items-center justify-center"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-40 bg-[#0a0a0f]/95 backdrop-blur-2xl flex flex-col items-center justify-center lg:hidden"
           >
-            <nav className="flex flex-col items-center gap-6">
+            <nav className="flex flex-col items-center gap-6" aria-label="Mobile navigation">
               {navLinks.map((link, i) => (
                 <motion.button
                   key={link.href}
+                  type="button"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
-                  transition={{ delay: i * 0.05, duration: 0.3 }}
+                  transition={{ delay: i * 0.04, duration: 0.25 }}
                   onClick={() => scrollTo(link.href)}
                   className="text-2xl font-medium text-white/80 hover:text-cyan-400 transition-colors"
                 >
                   {link.label}
                 </motion.button>
               ))}
+              {onReplayBuild && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onReplayBuild();
+                  }}
+                  className="mt-2 inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-5 py-2.5 text-sm font-mono text-cyan-300"
+                >
+                  <Play size={14} className="fill-current" />
+                  <span>Replay Swarm Build</span>
+                </button>
+              )}
             </nav>
           </motion.div>
         )}

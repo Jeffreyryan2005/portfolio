@@ -1,6 +1,7 @@
 "use client";
-import { motion, useInView } from "framer-motion";
+
 import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface KineticHeadingProps {
@@ -9,19 +10,27 @@ interface KineticHeadingProps {
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 }
 
-export function KineticHeading({ children, className, as: Component = "h2" }: KineticHeadingProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-10%" });
+export function KineticHeading({
+  children,
+  className,
+  as: Component = "h2",
+}: KineticHeadingProps) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const isInView = useInView(ref, { once: true, amount: "some" });
+  const prefersReducedMotion = useReducedMotion();
 
-  // Split text by word to keep words together, but animate characters
+  if (prefersReducedMotion) {
+    return <Component className={className}>{children}</Component>;
+  }
+
   const words = children.split(" ");
 
   const container = {
-    hidden: { opacity: 0 },
-    visible: (i = 1) => ({
+    hidden: { opacity: 0.2 },
+    visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.03, delayChildren: 0.1 * i },
-    }),
+      transition: { staggerChildren: 0.025, delayChildren: 0.05 },
+    },
   };
 
   const child = {
@@ -31,19 +40,14 @@ export function KineticHeading({ children, className, as: Component = "h2" }: Ki
       filter: "blur(0px)",
       transition: {
         type: "spring" as const,
-        damping: 12,
-        stiffness: 100,
+        damping: 16,
+        stiffness: 140,
       },
     },
     hidden: {
       opacity: 0,
-      y: 20,
-      filter: "blur(10px)",
-      transition: {
-        type: "spring" as const,
-        damping: 12,
-        stiffness: 100,
-      },
+      y: 14,
+      filter: "blur(4px)",
     },
   };
 

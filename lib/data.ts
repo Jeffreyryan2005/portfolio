@@ -195,9 +195,17 @@ export interface Project {
   techStack: string[];
   github?: string;
   live?: string;
+  privateRepo?: boolean;
+  image?: string;
+  previewType?: "triage" | "celebration";
   featured: boolean;
   gradient: string;
   stats: string[];
+  caseStudy: {
+    problem: string;
+    architecture: string;
+    outcome: string;
+  };
 }
 
 export const projectsData: Project[] = [
@@ -208,10 +216,19 @@ export const projectsData: Project[] = [
     description:
       "An intelligent email classification and ticket routing system built to automate enterprise inbox workflows. Leverages TF-IDF vectorization and NLP pipelines to categorize incoming queries, assess priority, and route them to designated departments.",
     techStack: ["Python", "FastAPI", "NLP", "TF-IDF", "VADER", "scikit-learn"],
-    github: "https://github.com/Jeffreyryan2005",
+    privateRepo: true,
+    previewType: "triage",
     featured: true,
     gradient: "from-amber-500 to-orange-600",
     stats: ["1st Place Win", "Automated Triage", "Vel Tech Chennai"],
+    caseStudy: {
+      problem:
+        "High-volume support inboxes suffer from manual sorting delays, inconsistent priority assignment, and misrouted customer tickets.",
+      architecture:
+        "Built a FastAPI NLP pipeline combining TF-IDF feature extraction, VADER sentiment intensity scoring, and scikit-learn classifiers to tag intent, urgency, and target department in real time.",
+      outcome:
+        "Secured 1st Place at the VISAI 2026 Hackathon (Vel Tech Chennai) with automated end-to-end ticket routing.",
+    },
   },
   {
     id: 2,
@@ -220,10 +237,19 @@ export const projectsData: Project[] = [
     description:
       "A real-time AI celebration and event architecture assistant powered by Google Gemini 2.5 Flash. Features automated budget variance calculation, dynamic milestone timelines, vendor pipeline checklist tracking, and strict rate limiting.",
     techStack: ["Next.js 16", "TypeScript", "Google Gemini 2.5", "Tailwind CSS", "Zod"],
-    github: "https://github.com/Jeffreyryan2005",
+    github: "https://github.com/Jeffreyryan2005/celebration",
+    previewType: "celebration",
     featured: true,
     gradient: "from-blue-500 to-indigo-600",
     stats: ["120 Tests", "Gemini 2.5", "CSP Hardened"],
+    caseStudy: {
+      problem:
+        "Planning multi-vendor events requires juggling dynamic budgets, shifting timelines, and fragmented checklists without breaking cost constraints.",
+      architecture:
+        "Next.js 16 App Router frontend paired with Google Gemini 2.5 Flash structured outputs validated by Zod schemas, CSP hardening, and request rate limiting.",
+      outcome:
+        "Shipped with 120 passing automated tests covering budget variance calculations, schema validation, and milestone state transitions.",
+    },
   },
   {
     id: 3,
@@ -233,10 +259,19 @@ export const projectsData: Project[] = [
       "An ML-powered market intelligence dashboard analyzing live product catalog data via RapidAPI. Employs TF-IDF similarity and sentiment analysis to identify underserved market niches and competitive product gaps.",
     techStack: ["React", "FastAPI", "Python", "scikit-learn", "RapidAPI"],
     live: "https://amazon-market-gap-detector.vercel.app",
-    github: "https://github.com/Jeffreyryan2005",
+    github: "https://github.com/Imaya-thillai/amazon-market-gap-detector",
+    image: "/projects/marketgap.png",
     featured: true,
     gradient: "from-cyan-500 to-blue-600",
     stats: ["Live RapidAPI", "Sentiment Scoring", "FastAPI"],
+    caseStudy: {
+      problem:
+        "Product builders evaluating Amazon categories lack a fast way to spot unmet customer pain points across live competitor listings and reviews.",
+      architecture:
+        "3-layer data pipeline: RapidAPI catalog ingestion into a FastAPI backend running TF-IDF similarity clustering and VADER sentiment scoring, visualized in a React dashboard.",
+      outcome:
+        "Deployed live on Vercel as a collaborative team project surfacing actionable product gap opportunities.",
+    },
   },
   {
     id: 4,
@@ -246,10 +281,19 @@ export const projectsData: Project[] = [
       "An AI career skill gap analyzer engineered solo in ~2 days. Calculates skill match scores, renders interactive radar visualization charts, and formulates customized 30-day learning schedules.",
     techStack: ["Next.js 14", "Flask", "Groq LLaMA 3.3 70B", "Framer Motion", "Python"],
     live: "https://skillforge-opal.vercel.app",
-    github: "https://github.com/Jeffreyryan2005",
+    github: "https://github.com/Jeffreyryan2005/SkillForge",
+    image: "/projects/skillforge.png",
     featured: false,
     gradient: "from-purple-500 to-pink-600",
     stats: ["Groq LLaMA 70B", "Radar Charts", "Vercel + Render"],
+    caseStudy: {
+      problem:
+        "Job seekers struggle to translate dense job descriptions into concrete skill gaps relative to their resume or GitHub profile.",
+      architecture:
+        "Next.js frontend accepting PDF resumes or GitHub profiles connected to a Flask API powered by Groq LLaMA 3.3 70B for fast gap scoring and 30-day roadmap generation.",
+      outcome:
+        "Built and shipped live for the Microsoft Agents League Hackathon 2026 with interactive radar visualizations.",
+    },
   },
   {
     id: 5,
@@ -259,9 +303,18 @@ export const projectsData: Project[] = [
       "A route optimization engine that queries OpenStreetMap network nodes and executes A*, Dijkstra's, and BFS graph pathfinding algorithms with real-time route rendering and step-by-step latency benchmarks.",
     techStack: ["Python", "DSA Graph Algorithms", "A*", "Dijkstra", "OpenStreetMap API"],
     github: "https://github.com/Jeffreyryan2005/PathFinder",
+    image: "/pathfinder.png",
     featured: false,
     gradient: "from-emerald-500 to-teal-600",
     stats: ["A* & Dijkstra", "Real-time Nodes", "GIS Data"],
+    caseStudy: {
+      problem:
+        "Abstract shortest-path algorithms are difficult to compare intuitively without seeing how heuristics explore real road networks.",
+      architecture:
+        "Fetches OpenStreetMap road graph nodes and runs A*, Dijkstra's, and BFS side-by-side with step-by-step frontier expansion and route telemetry.",
+      outcome:
+        "Visualizes real-world pathfinding trade-offs between heuristic-guided search and unweighted traversal.",
+    },
   },
 ];
 

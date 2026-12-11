@@ -1,6 +1,7 @@
 "use client";
+
 import { useRef } from "react";
-import { motion, useInView, type Variants } from "framer-motion";
+import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type Direction = "up" | "down" | "left" | "right";
@@ -14,7 +15,7 @@ interface RevealProps {
   once?: boolean;
 }
 
-const getVariants = (direction: Direction, distance: number = 40): Variants => {
+const getVariants = (direction: Direction, distance: number = 32): Variants => {
   const directions: Record<Direction, { x?: number; y?: number }> = {
     up: { y: distance },
     down: { y: -distance },
@@ -31,12 +32,17 @@ export function Reveal({
   children,
   direction = "up",
   delay = 0,
-  duration = 0.6,
+  duration = 0.55,
   className,
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once, margin: "-80px" });
+  const isInView = useInView(ref, { once, amount: "some" });
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={cn(className)}>{children}</div>;
+  }
 
   return (
     <motion.div

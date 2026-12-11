@@ -1,6 +1,19 @@
 "use client";
+
 import { motion } from "framer-motion";
-import { Trophy, Award, FileText, BookOpen, Layers, GraduationCap, Sparkles } from "lucide-react";
+import {
+  Trophy,
+  Award,
+  FileText,
+  BookOpen,
+  Layers,
+  GraduationCap,
+  Sparkles,
+  Shield,
+  Cloud,
+  Code2,
+  Rocket,
+} from "lucide-react";
 import { certificationsData, achievementsData } from "@/lib/data";
 import { KineticHeading } from "@/components/ui/kinetic-heading";
 
@@ -9,47 +22,59 @@ const certIconMap: Record<string, React.ComponentType<{ size?: number; className
   Layers,
   GraduationCap,
   Sparkles,
+  Shield,
+  Cloud,
+  Code2,
+  FileText,
 };
 
 const achieveIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   Trophy,
   Award,
   FileText,
+  Rocket,
+  Sparkles,
 };
 
 export function Certifications() {
   return (
-    <section id="achievements" className="relative w-full overflow-hidden py-24 px-6 bg-[#030303]">
+    <section
+      id="achievements"
+      className="relative w-full overflow-hidden py-24 px-6 bg-[#030303] scroll-mt-20"
+    >
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
-        <div className="mb-20">
-          <KineticHeading as="h2" className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-4">
+        <div className="mb-16">
+          <KineticHeading
+            as="h2"
+            className="text-4xl md:text-6xl font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-4"
+          >
             Recognition.
           </KineticHeading>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 1, 0.5, 1] }}
             viewport={{ once: true }}
-            className="text-lg text-white/50 max-w-xl font-light"
+            className="text-lg text-white/55 max-w-xl font-light"
           >
-            Awards, certifications, and industry acknowledgments validating expertise and dedication to the craft.
+            Hackathon wins, leadership honors, and verified technical certifications.
           </motion.p>
         </div>
 
-        {/* Achievements */}
+        {/* Achievements (2x2 balanced grid on desktop) */}
         <div className="mb-20">
-          <motion.h3 
-            initial={{ opacity: 0, x: -20 }}
+          <motion.h3
+            initial={{ opacity: 0, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="mb-8 text-xl font-semibold text-white flex items-center gap-3 tracking-tight"
           >
-            <Trophy size={20} className="text-white/40" />
-            Awards & Achievements
+            <Trophy size={20} className="text-amber-400" />
+            Awards &amp; Achievements
           </motion.h3>
-          
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="grid gap-6 sm:grid-cols-2">
             {achievementsData.map((achievement, i) => {
               const Icon = achieveIconMap[achievement.icon] || Trophy;
               return (
@@ -58,17 +83,17 @@ export function Certifications() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: i * 0.1, ease: [0.25, 1, 0.5, 1] }}
-                  whileHover={{ scale: 1.02, y: -4 }}
-                  className="group p-8 h-full rounded-[1.5rem] bg-[#050505] border border-white/10 hover:border-white/20 hover:bg-[#0f0f14] transition-all duration-500 shadow-xl"
+                  transition={{ duration: 0.65, delay: i * 0.08, ease: [0.25, 1, 0.5, 1] }}
+                  whileHover={{ y: -4 }}
+                  className="group p-7 h-full rounded-[1.5rem] bg-[#07070c] border border-white/10 hover:border-amber-400/30 hover:bg-[#0d0d14] transition-all duration-300 shadow-xl"
                 >
-                  <div className="mb-6 inline-flex rounded-2xl bg-white/[0.02] p-3.5 border border-white/5 group-hover:bg-white/10 group-hover:border-white/20 group-hover:rotate-3 transition-all duration-500">
-                    <Icon size={24} className="text-white/70 group-hover:text-white" />
+                  <div className="mb-5 inline-flex rounded-2xl bg-amber-500/10 p-3.5 border border-amber-400/20 group-hover:scale-105 transition-transform">
+                    <Icon size={22} className="text-amber-400" />
                   </div>
-                  <h4 className="mb-3 text-lg font-bold text-white tracking-tight group-hover:text-white transition-colors">
+                  <h4 className="mb-2.5 text-lg font-bold text-white tracking-tight">
                     {achievement.title}
                   </h4>
-                  <p className="text-sm text-white/50 leading-relaxed font-light group-hover:text-white/70 transition-colors">
+                  <p className="text-sm text-white/60 leading-relaxed font-light">
                     {achievement.description}
                   </p>
                 </motion.div>
@@ -77,19 +102,19 @@ export function Certifications() {
           </div>
         </div>
 
-        {/* Certifications */}
+        {/* Certifications (4x2 desktop grid) */}
         <div>
-          <motion.h3 
-            initial={{ opacity: 0, x: -20 }}
+          <motion.h3
+            initial={{ opacity: 0, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="mb-8 text-xl font-semibold text-white flex items-center gap-3 tracking-tight"
           >
-            <Award size={20} className="text-white/40" />
+            <Award size={20} className="text-cyan-400" />
             Certifications
           </motion.h3>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {certificationsData.map((cert, i) => {
               const Icon = certIconMap[cert.icon] || Award;
               return (
@@ -98,19 +123,19 @@ export function Certifications() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.8, delay: i * 0.1, ease: [0.25, 1, 0.5, 1] }}
-                  whileHover={{ scale: 1.02, y: -4 }}
-                  className="group p-6 h-full rounded-[1.5rem] bg-[#050505] border border-white/10 hover:border-white/20 hover:bg-[#0f0f14] transition-all duration-500 shadow-xl"
+                  transition={{ duration: 0.6, delay: i * 0.05, ease: [0.25, 1, 0.5, 1] }}
+                  whileHover={{ y: -4 }}
+                  className="group p-6 h-full rounded-[1.5rem] bg-[#07070c] border border-white/10 hover:border-cyan-400/30 hover:bg-[#0d0d14] transition-all duration-300 shadow-xl flex flex-col justify-between"
                 >
-                  <div className="mb-5 flex items-center gap-4">
-                    <div className="inline-flex rounded-xl bg-white/[0.02] p-3 border border-white/5 group-hover:bg-white/10 group-hover:border-white/20 group-hover:-rotate-3 transition-all duration-500">
-                      <Icon size={20} className="text-white/70 group-hover:text-white" />
+                  <div>
+                    <div className="mb-4 inline-flex rounded-xl bg-white/[0.04] p-3 border border-white/10 group-hover:bg-cyan-500/10 group-hover:border-cyan-400/25 transition-colors">
+                      <Icon size={20} className="text-cyan-400/85 group-hover:text-cyan-300" />
                     </div>
+                    <h4 className="mb-2 text-base font-bold text-white tracking-tight">
+                      {cert.title}
+                    </h4>
                   </div>
-                  <h4 className="mb-2 text-base font-bold text-white tracking-tight group-hover:text-white transition-colors">
-                    {cert.title}
-                  </h4>
-                  <p className="text-xs font-medium tracking-widest text-white/40 uppercase mb-4">
+                  <p className="text-xs font-medium tracking-widest text-white/50 uppercase pt-2">
                     {cert.issuer}
                   </p>
                 </motion.div>

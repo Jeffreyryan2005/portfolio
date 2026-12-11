@@ -36,7 +36,21 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
   background: #0a0a0f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -226,6 +240,11 @@ body {
 /* ===========================
    FOCUS STYLES
    =========================== */
+
+*:focus-visible {
+  outline: 2px solid #06b6d4;
+  outline-offset: 2px;
+}
 
 input:focus,
 textarea:focus {
