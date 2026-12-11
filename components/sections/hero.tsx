@@ -4,15 +4,22 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import { siteConfig } from "@/lib/data";
+import { ACCENT_THEMES, type AccentTheme } from "@/lib/theme";
 import { MagneticButton } from "@/components/ui/magnetic-button";
 import { TypingEffect } from "@/components/ui/typing-effect";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
 interface HeroProps {
   onReplayBuild?: () => void;
+  selectedTheme?: AccentTheme;
+  onSelectTheme?: (theme: AccentTheme) => void;
 }
 
-export function Hero({ onReplayBuild }: HeroProps) {
+export function Hero({
+  onReplayBuild,
+  selectedTheme = ACCENT_THEMES[0],
+  onSelectTheme,
+}: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
 
   const scrollTo = (id: string) => {
@@ -35,13 +42,45 @@ export function Hero({ onReplayBuild }: HeroProps) {
               </span>
             </div>
 
+            {onSelectTheme && (
+              <div
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5"
+                role="group"
+                aria-label="Accent color theme"
+              >
+                {ACCENT_THEMES.map((theme) => {
+                  const isActive = selectedTheme.id === theme.id;
+                  return (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      onClick={() => onSelectTheme(theme)}
+                      title={`Switch accent to ${theme.name}`}
+                      aria-label={`Switch accent color to ${theme.name}`}
+                      aria-pressed={isActive}
+                      className={`h-3 w-3 rounded-full transition-transform cursor-pointer ${
+                        isActive
+                          ? "scale-125 ring-2 ring-white/80 ring-offset-1 ring-offset-[#030303]"
+                          : "opacity-65 hover:opacity-100 hover:scale-110"
+                      }`}
+                      style={{ backgroundColor: theme.primary }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+
             {onReplayBuild && (
               <button
                 type="button"
                 onClick={onReplayBuild}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-cyan-300"
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-white/85"
               >
-                <Play size={10} className="fill-current" />
+                <Play
+                  size={10}
+                  className="fill-current"
+                  style={{ color: "var(--accent-primary)" }}
+                />
                 <span>Replay Build</span>
               </button>
             )}

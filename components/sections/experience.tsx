@@ -48,7 +48,13 @@ export function Experience() {
                 className="relative flex flex-col md:flex-row gap-6 md:gap-0 group"
               >
                 {/* Timeline dot */}
-                <span className="absolute left-[7px] md:left-[15px] top-2 w-2.5 h-2.5 rounded-full border-2 border-cyan-400 bg-[#030303] z-10 shadow-[0_0_14px_rgba(6,182,212,0.5)] group-hover:bg-cyan-400 transition-colors" />
+                <span
+                  className="absolute left-[7px] md:left-[15px] top-2 w-2.5 h-2.5 rounded-full border-2 bg-[#030303] z-10 transition-colors"
+                  style={{
+                    borderColor: "var(--accent-primary)",
+                    boxShadow: "0 0 14px rgb(var(--accent-rgb) / 0.45)",
+                  }}
+                />
 
                 {/* Left Column */}
                 <div className="pl-10 md:pl-16 md:w-[40%] shrink-0">

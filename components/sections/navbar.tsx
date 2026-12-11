@@ -77,7 +77,7 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
             whileTap={{ scale: 0.95 }}
             aria-label="Scroll to top"
           >
-            JR<span className="text-cyan-400">.</span>
+            JR<span style={{ color: "var(--accent-primary)" }}>.</span>
           </motion.button>
 
           <div className="hidden lg:flex items-center gap-1.5">
@@ -98,7 +98,11 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
                   {isActive && (
                     <motion.div
                       layoutId="activeSection"
-                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-cyan-400/80 to-violet-400/80"
+                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(to right, var(--accent-primary), var(--accent-secondary))",
+                      }}
                       transition={{ type: "spring", stiffness: 320, damping: 30 }}
                     />
                   )}
@@ -112,10 +116,14 @@ export function Navbar({ onReplayBuild }: NavbarProps) {
               <button
                 type="button"
                 onClick={onReplayBuild}
-                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/[0.08] px-3.5 py-2 text-xs font-mono font-medium text-cyan-300 whitespace-nowrap transition-all hover:border-cyan-400/60 hover:bg-cyan-500/15 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-mono font-medium text-white/85 whitespace-nowrap transition-all hover:border-white/35 hover:bg-white/10 hover:text-white"
                 title="Replay multiplayer swarm build animation"
               >
-                <Play size={11} className="fill-current" />
+                <Play
+                  size={11}
+                  className="fill-current"
+                  style={{ color: "var(--accent-primary)" }}
+                />
                 <span>Swarm Build</span>
               </button>
             )}

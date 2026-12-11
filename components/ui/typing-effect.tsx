@@ -68,22 +68,19 @@ export function TypingEffect({
   if (prefersReducedMotion) {
     return (
       <span className={cn("inline-flex items-center", className)}>
-        <span className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-          {words[0]}
-        </span>
+        <span className="text-gradient">{words[0]}</span>
       </span>
     );
   }
 
   return (
     <span className={cn("inline-flex items-center", className)}>
-      <span className="bg-gradient-to-r from-cyan-400 to-violet-400 bg-clip-text text-transparent">
-        {currentText}
-      </span>
+      <span className="text-gradient">{currentText}</span>
       <motion.span
         animate={{ opacity: [1, 0] }}
         transition={{ duration: 0.6, repeat: Infinity, repeatType: "reverse" }}
-        className="ml-1 inline-block h-[1em] w-[3px] bg-cyan-400 align-middle"
+        className="ml-1 inline-block h-[1em] w-[3px] align-middle"
+        style={{ backgroundColor: "var(--accent-primary)" }}
       />
     </span>
   );

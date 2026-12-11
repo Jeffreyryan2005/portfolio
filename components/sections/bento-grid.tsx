@@ -104,7 +104,9 @@ export function BentoGridSection() {
               </h3>
               <p className="text-xl md:text-2xl font-semibold text-white leading-tight pr-10">
                 {experienceData[0].role} <br />
-                <span className="text-cyan-400">@ {experienceData[0].company}</span>
+                <span style={{ color: "var(--accent-primary)" }}>
+                  @ {experienceData[0].company}
+                </span>
               </p>
               <a
                 href="#experience"

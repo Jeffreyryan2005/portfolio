@@ -4,6 +4,16 @@
    CUSTOM THEME
    =========================== */
 
+/* ===========================
+   DYNAMIC ACCENT TOKENS
+   =========================== */
+
+:root {
+  --accent-primary: #22d3ee;
+  --accent-secondary: #8b5cf6;
+  --accent-rgb: 34 211 238;
+}
+
 @theme {
   --color-background: #0a0a0f;
   --color-foreground: #ffffff;
@@ -187,7 +197,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

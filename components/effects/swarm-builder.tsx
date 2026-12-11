@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
+import { ACCENT_THEMES, type AccentTheme } from "@/lib/theme";
 
 interface SwarmBuilderProps {
   active: boolean;
   onComplete: () => void;
+  onPreviewTheme?: (theme: AccentTheme) => void;
+  finalTheme?: AccentTheme;
 }
 
 interface AgentCursor {
@@ -39,9 +42,9 @@ const AGENT_CURSORS: AgentCursor[] = [
     id: "c3",
     label: "token-picker",
     color: "#f59e0b",
-    xFrames: ["72vw", "52vw", "64vw", "50vw"],
-    yFrames: ["78vh", "28vh", "34vh", "20vh"],
-    delay: 0.12,
+    xFrames: ["72vw", "50vw", "48vw", "50vw"],
+    yFrames: ["78vh", "22vh", "22vh", "22vh"],
+    delay: 0.1,
   },
   {
     id: "c4",
@@ -115,28 +118,28 @@ const WIREFRAMES: WireframeBox[] = [
     tag: "<Navbar /> · 1360×64",
     className: "top-8 left-4 right-4 md:left-10 md:right-10 h-14",
     color: "border-cyan-400/50 text-cyan-300",
-    delay: 0.15,
+    delay: 0.12,
   },
   {
     id: "wf-hero-text",
     tag: "<Hero.Headline /> · Space Grotesk",
     className: "top-[24%] left-6 right-6 lg:left-[8%] lg:right-[48%] h-[42%]",
     color: "border-violet-400/50 text-violet-300",
-    delay: 0.35,
+    delay: 0.3,
   },
   {
     id: "wf-hero-portrait",
     tag: "<Portrait.Frame /> · 300×344",
     className: "top-[18%] right-10 hidden lg:block w-[300px] h-[344px] rounded-2xl",
     color: "border-pink-400/50 text-pink-300",
-    delay: 0.5,
+    delay: 0.45,
   },
   {
     id: "wf-cta",
     tag: "<MagneticCTA /> · interactive",
     className: "bottom-[14%] left-6 lg:left-[8%] w-64 h-14",
     color: "border-emerald-400/50 text-emerald-300",
-    delay: 0.65,
+    delay: 0.6,
   },
 ];
 
@@ -169,7 +172,6 @@ function SwarmFinaleCanvas({ phase }: { phase: "wireframe" | "tokens" | "finale"
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    // Sample crisp text coordinates from an offscreen canvas
     const offscreen = document.createElement("canvas");
     offscreen.width = width;
     offscreen.height = height;
@@ -196,7 +198,6 @@ function SwarmFinaleCanvas({ phase }: { phase: "wireframe" | "tokens" | "finale"
       }
     }
 
-    // Cap particle count for smooth 60fps across devices
     const maxParticles = 190;
     const stride = Math.max(1, Math.floor(targets.length / maxParticles));
     const particles: SwarmParticle[] = [];
@@ -227,9 +228,9 @@ function SwarmFinaleCanvas({ phase }: { phase: "wireframe" | "tokens" | "finale"
       const elapsed = now - startTime;
       ctx.clearRect(0, 0, width, height);
 
-      const gatherT = Math.min(1, elapsed / 520);
+      const gatherT = Math.min(1, elapsed / 480);
       const easedGather = 1 - Math.pow(1 - gatherT, 3);
-      const disperseT = elapsed > 900 ? Math.min(1, (elapsed - 900) / 350) : 0;
+      const disperseT = elapsed > 820 ? Math.min(1, (elapsed - 820) / 320) : 0;
       const alpha = 1 - disperseT;
 
       ctx.globalAlpha = alpha;
@@ -257,7 +258,7 @@ function SwarmFinaleCanvas({ phase }: { phase: "wireframe" | "tokens" | "finale"
         ctx.restore();
       }
 
-      if (elapsed < 1300) {
+      if (elapsed < 1180) {
         rafId = requestAnimationFrame(render);
       }
     };
@@ -277,15 +278,22 @@ function SwarmFinaleCanvas({ phase }: { phase: "wireframe" | "tokens" | "finale"
   );
 }
 
-export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
+export function SwarmBuilder({
+  active,
+  onComplete,
+  onPreviewTheme,
+  finalTheme = ACCENT_THEMES[0],
+}: SwarmBuilderProps) {
   const prefersReducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<"wireframe" | "tokens" | "finale">("wireframe");
-  const [progress, setProgress] = useState(12);
+  const [progress, setProgress] = useState(14);
+  const [activeSwatchIdx, setActiveSwatchIdx] = useState(0);
 
   useEffect(() => {
     if (!active) return;
 
     if (prefersReducedMotion) {
+      onPreviewTheme?.(finalTheme);
       onComplete();
       return;
     }
@@ -293,29 +301,61 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
     const t0 = setTimeout(() => {
       setPhase("wireframe");
       setProgress(14);
+      setActiveSwatchIdx(0);
     }, 0);
 
+    // Phase 2: Color picker demonstration cycling Violet -> Emerald -> Amber -> finalTheme
     const t1 = setTimeout(() => {
       setPhase("tokens");
-      setProgress(68);
-    }, 950);
+      setProgress(52);
+      setActiveSwatchIdx(1);
+      onPreviewTheme?.(ACCENT_THEMES[1]);
+    }, 900);
 
+    const tSwatch2 = setTimeout(() => {
+      setProgress(68);
+      setActiveSwatchIdx(2);
+      onPreviewTheme?.(ACCENT_THEMES[2]);
+    }, 1300);
+
+    const tSwatch3 = setTimeout(() => {
+      setProgress(82);
+      setActiveSwatchIdx(3);
+      onPreviewTheme?.(ACCENT_THEMES[3]);
+    }, 1700);
+
+    const tSwatchFinal = setTimeout(() => {
+      const targetIndex = ACCENT_THEMES.findIndex((t) => t.id === finalTheme.id);
+      setActiveSwatchIdx(targetIndex >= 0 ? targetIndex : 0);
+      setProgress(92);
+      onPreviewTheme?.(finalTheme);
+    }, 2100);
+
+    // Phase 3: Finale swarm burst
     const t2 = setTimeout(() => {
       setPhase("finale");
       setProgress(100);
-    }, 1950);
+    }, 2450);
 
     const t3 = setTimeout(() => {
       onComplete();
-    }, 3250);
+    }, 3650);
 
     return () => {
       clearTimeout(t0);
       clearTimeout(t1);
+      clearTimeout(tSwatch2);
+      clearTimeout(tSwatch3);
+      clearTimeout(tSwatchFinal);
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [active, prefersReducedMotion, onComplete]);
+  }, [active, prefersReducedMotion, onComplete, onPreviewTheme, finalTheme]);
+
+  const handleSkip = () => {
+    onPreviewTheme?.(finalTheme);
+    onComplete();
+  };
 
   return (
     <AnimatePresence>
@@ -324,11 +364,15 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          className="fixed inset-0 z-[90] overflow-hidden bg-[#030303]/80 backdrop-blur-[3px]"
+          className={`fixed inset-0 z-[90] overflow-hidden transition-colors duration-300 ${
+            phase === "tokens"
+              ? "bg-[#030303]/60 backdrop-blur-[1.5px]"
+              : "bg-[#030303]/78 backdrop-blur-[2.5px]"
+          }`}
           aria-live="polite"
           aria-label="Portfolio swarm build animation"
         >
-          {/* Blueprint alignment grid */}
+          {/* Blueprint grid */}
           <div
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(6,182,212,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.06)_1px,transparent_1px)] bg-[size:48px_48px]"
             aria-hidden="true"
@@ -340,10 +384,10 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
               key={wf.id}
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{
-                opacity: phase === "finale" ? 0 : 1,
+                opacity: phase === "finale" ? 0 : phase === "tokens" ? 0.55 : 1,
                 scale: 1,
               }}
-              transition={{ duration: 0.4, delay: wf.delay, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.38, delay: wf.delay, ease: [0.16, 1, 0.3, 1] }}
               className={`pointer-events-none absolute border border-dashed ${wf.color} ${wf.className}`}
             >
               <span className="absolute -left-1 -top-1 h-2 w-2 border border-current bg-[#030303]" />
@@ -357,41 +401,62 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
             </motion.div>
           ))}
 
-          {/* Floating Design Token Picker (Phase 2) */}
+          {/* Floating Interactive Brand Color Picker (Phase 2) */}
           <AnimatePresence>
             {phase === "tokens" && (
               <motion.div
                 initial={{ opacity: 0, y: 12, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
-                className="pointer-events-none fixed left-1/2 top-24 z-[92] -translate-x-1/2 rounded-2xl border border-white/15 bg-[#0a0a12]/95 px-4 py-3 shadow-2xl backdrop-blur-xl"
+                transition={{ duration: 0.25 }}
+                className="pointer-events-none fixed left-1/2 top-24 z-[96] -translate-x-1/2 rounded-2xl border border-white/20 bg-[#0a0c14]/95 px-4 py-3 shadow-2xl backdrop-blur-xl"
               >
-                <div className="mb-2 flex items-center gap-2 font-mono text-[11px] text-white/70">
-                  <Sparkles size={12} className="text-cyan-400" />
-                  <span>Applying design tokens · Space Grotesk + Cyan</span>
+                <div className="mb-2.5 flex items-center justify-between gap-4 font-mono text-[11px] text-white/75">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles size={12} style={{ color: ACCENT_THEMES[activeSwatchIdx].primary }} />
+                    <span>Picking accent token · {ACCENT_THEMES[activeSwatchIdx].name}</span>
+                  </span>
+                  <span className="text-white/45">{ACCENT_THEMES[activeSwatchIdx].primary}</span>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  {[
-                    { hex: "#030303", name: "Obsidian" },
-                    { hex: "#06b6d4", name: "Cyan" },
-                    { hex: "#8b5cf6", name: "Violet" },
-                    { hex: "#ffffff", name: "Text" },
-                  ].map((swatch, idx) => (
-                    <motion.div
-                      key={swatch.hex}
-                      initial={{ scale: 0.7, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: idx * 0.08 }}
-                      className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1"
-                    >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full border border-white/20"
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                      <span className="font-mono text-[10px] text-white/75">{swatch.name}</span>
-                    </motion.div>
-                  ))}
+                <div className="relative flex items-center gap-2.5">
+                  {ACCENT_THEMES.map((theme, idx) => {
+                    const isSelected = idx === activeSwatchIdx;
+                    return (
+                      <div
+                        key={theme.id}
+                        className={`relative flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-all duration-200 ${
+                          isSelected
+                            ? "border-white/60 bg-white/15 scale-105 shadow-lg"
+                            : "border-white/10 bg-white/5 opacity-70"
+                        }`}
+                      >
+                        <span
+                          className="h-3 w-3 rounded-full border border-white/30"
+                          style={{ backgroundColor: theme.primary }}
+                        />
+                        <span className="font-mono text-[10px] text-white/90">{theme.name}</span>
+                        {isSelected && (
+                          <motion.span
+                            layoutId="swarmColorCursor"
+                            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                            className="absolute -bottom-5 left-1/2 -translate-x-1/2 flex items-center"
+                          >
+                            <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                              <path
+                                d="M2 1.5L15.5 7.5L9.2 9.6L7.2 15.8L2 1.5Z"
+                                fill="#f59e0b"
+                                stroke="#030303"
+                                strokeWidth="1.2"
+                              />
+                            </svg>
+                            <span className="ml-1 rounded-full bg-[#f59e0b] px-1.5 py-0.5 font-mono text-[9px] font-bold text-black">
+                              color
+                            </span>
+                          </motion.span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             )}
@@ -406,10 +471,10 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
                 animate={{
                   x: cursor.xFrames,
                   y: cursor.yFrames,
-                  opacity: [0, 1, 1, 0.9],
+                  opacity: phase === "tokens" && cursor.id === "c3" ? 0 : [0, 1, 1, 0.85],
                 }}
                 transition={{
-                  duration: 1.85,
+                  duration: 2.2,
                   delay: cursor.delay,
                   ease: [0.22, 1, 0.36, 1],
                 }}
@@ -441,23 +506,29 @@ export function SwarmBuilder({ active, onComplete }: SwarmBuilderProps) {
           {/* Finale 190-cursor constellation */}
           <SwarmFinaleCanvas phase={phase} />
 
-          {/* Bottom HUD: Build status + Skip button */}
+          {/* Bottom HUD */}
           <div className="fixed bottom-6 left-1/2 z-[98] flex -translate-x-1/2 items-center gap-4 rounded-full border border-white/15 bg-[#09090f]/95 px-4 py-2 shadow-2xl backdrop-blur-xl">
             <div className="flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-              <span className="font-mono text-xs text-white/80 whitespace-nowrap">
+              <span
+                className="h-2 w-2 rounded-full animate-pulse"
+                style={{ backgroundColor: ACCENT_THEMES[activeSwatchIdx].primary }}
+              />
+              <span className="font-mono text-xs text-white/85 whitespace-nowrap">
                 {phase === "wireframe" && "Swarm drawing wireframes..."}
-                {phase === "tokens" && "Assembling tokens & components..."}
+                {phase === "tokens" && `Testing ${ACCENT_THEMES[activeSwatchIdx].name} accent...`}
                 {phase === "finale" && "Build complete — JR. ready"}
               </span>
-              <span className="font-mono text-xs font-bold text-cyan-400 tabular-nums">
+              <span
+                className="font-mono text-xs font-bold tabular-nums"
+                style={{ color: ACCENT_THEMES[activeSwatchIdx].primary }}
+              >
                 {progress}%
               </span>
             </div>
 
             <button
               type="button"
-              onClick={onComplete}
+              onClick={handleSkip}
               className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <span>Skip</span>

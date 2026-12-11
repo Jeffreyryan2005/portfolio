@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Mail, ArrowRight, Check, Copy } from "lucide-react";
 import { siteConfig, navLinks } from "@/lib/data";
 import { KineticHeading } from "@/components/ui/kinetic-heading";
+import { FooterSwarm } from "@/components/effects/footer-swarm";
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -29,6 +30,8 @@ export function Contact() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
       <div className="mx-auto max-w-[85rem] relative z-10 flex flex-col items-center text-center">
+        <FooterSwarm />
+
         <KineticHeading
           as="h2"
           className="text-5xl md:text-7xl lg:text-[6.5rem] font-bold text-white font-[family-name:var(--font-space-grotesk)] tracking-tighter mb-8 leading-[0.95] justify-center"
@@ -95,7 +98,7 @@ export function Contact() {
                 whileHover={{ scale: 1.05 }}
                 className="text-2xl font-bold text-white font-[family-name:var(--font-space-grotesk)] text-left"
               >
-                JR<span className="text-cyan-400">.</span>
+                JR<span style={{ color: "var(--accent-primary)" }}>.</span>
               </motion.button>
               <p className="text-sm text-white/55 font-light max-w-[32ch]">
                 Crafting scalable digital experiences with modern web technologies and applied AI.

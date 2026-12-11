@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Navbar } from "@/components/sections/navbar";
 import { Hero } from "@/components/sections/hero";
@@ -16,14 +16,30 @@ import { Atmosphere } from "@/components/effects/atmosphere";
 import { ScrollProgress } from "@/components/effects/scroll-progress";
 import { CustomCursor } from "@/components/ui/custom-cursor";
 import { SwarmBuilder } from "@/components/effects/swarm-builder";
+import { ACCENT_THEMES, applyAccentTheme, type AccentTheme } from "@/lib/theme";
 
 export default function Home() {
   const [isSwarmActive, setIsSwarmActive] = useState(true);
   const [buildKey, setBuildKey] = useState(0);
+  const [selectedTheme, setSelectedTheme] = useState<AccentTheme>(ACCENT_THEMES[0]);
+
+  useEffect(() => {
+    applyAccentTheme(selectedTheme);
+  }, [selectedTheme]);
+
+  const handlePreviewTheme = useCallback((theme: AccentTheme) => {
+    applyAccentTheme(theme);
+  }, []);
+
+  const handleSelectTheme = useCallback((theme: AccentTheme) => {
+    setSelectedTheme(theme);
+    applyAccentTheme(theme);
+  }, []);
 
   const handleSwarmComplete = useCallback(() => {
     setIsSwarmActive(false);
-  }, []);
+    applyAccentTheme(selectedTheme);
+  }, [selectedTheme]);
 
   const handleReplayBuild = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -36,11 +52,21 @@ export default function Home() {
       <CustomCursor />
       <Atmosphere />
       <ScrollProgress />
-      <SwarmBuilder key={buildKey} active={isSwarmActive} onComplete={handleSwarmComplete} />
+      <SwarmBuilder
+        key={buildKey}
+        active={isSwarmActive}
+        onComplete={handleSwarmComplete}
+        onPreviewTheme={handlePreviewTheme}
+        finalTheme={selectedTheme}
+      />
 
       <Navbar onReplayBuild={handleReplayBuild} />
       <main className="relative z-10 flex flex-col w-full">
-        <Hero onReplayBuild={handleReplayBuild} />
+        <Hero
+          onReplayBuild={handleReplayBuild}
+          selectedTheme={selectedTheme}
+          onSelectTheme={handleSelectTheme}
+        />
         <SectionDivider />
         <BentoGridSection />
         <SectionDivider />
