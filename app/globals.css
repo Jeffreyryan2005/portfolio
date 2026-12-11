@@ -252,25 +252,26 @@ body {
    =========================== */
 
 [data-tour-active="true"] [data-tour-section] {
-  transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-tour-active="true"] [data-tour-section][data-tour-state="pending"] {
-  opacity: 0.08;
-  filter: grayscale(1) blur(1.5px);
-  transform: translateY(8px);
+[data-tour-active="true"] [data-tour-section][data-tour-state="pending"],
+[data-tour-active="true"] [data-tour-section][data-tour-state="wireframe"] {
+  opacity: 0 !important;
+  pointer-events: none;
+  transform: translateY(10px);
 }
 
-[data-tour-active="true"] [data-tour-section][data-tour-state="building"] {
-  opacity: 0.72;
-  filter: grayscale(0.35);
+[data-tour-active="true"] [data-tour-section][data-tour-state="assembling"] {
+  opacity: 1 !important;
+  filter: grayscale(1) contrast(1.08);
   transform: translateY(0);
 }
 
 [data-tour-active="true"] [data-tour-section][data-tour-state="built"] {
-  opacity: 1;
+  opacity: 1 !important;
   filter: none;
   transform: translateY(0);
 }

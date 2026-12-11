@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Compass, Pause, Play, X } from "lucide-react";
 
@@ -17,43 +17,67 @@ interface TourStop {
 }
 
 const TOUR_STOPS: TourStop[] = [
-  { id: "about", label: "About Me", subtitle: "4 Internships · B.E. CSE (7.6 CGPA)", color: "#38bdf8" },
-  { id: "experience", label: "Experience", subtitle: "Zoho · AdroIT · Infosys · Digisailor", color: "#22d3ee" },
-  { id: "projects", label: "Projects", subtitle: "VISAI #1 · CelebrationAI · MarketGap · SkillForge", color: "#fbbf24" },
-  { id: "skills", label: "Skills", subtitle: "Full-Stack, Cloud & Applied ML", color: "#34d399" },
-  { id: "achievements", label: "Recognition", subtitle: "Hackathon Wins & NPTEL/AWS Certs", color: "#a78bfa" },
-  { id: "contact", label: "Contact", subtitle: "Interactive JR.DEV Swarm & Direct Reach", color: "#38bdf8" },
+  { id: "about", label: "About Me", subtitle: "4 Internships · B.E. CSE (7.6 CGPA)", color: "#3b82f6" },
+  { id: "experience", label: "Experience", subtitle: "Zoho · AdroIT · Infosys · Digisailor", color: "#3b82f6" },
+  { id: "projects", label: "Projects", subtitle: "VISAI #1 · CelebrationAI · MarketGap · SkillForge", color: "#3b82f6" },
+  { id: "skills", label: "Skills", subtitle: "Full-Stack, Cloud & Applied ML", color: "#3b82f6" },
+  { id: "achievements", label: "Recognition", subtitle: "Hackathon Wins & NPTEL/AWS Certs", color: "#3b82f6" },
+  { id: "contact", label: "Contact", subtitle: "Interactive JR.DEV Swarm & Direct Reach", color: "#3b82f6" },
 ];
 
-const TOUR_CURSORS = [
-  { id: "t1", label: "layout", color: "#38bdf8" },
-  { id: "t2", label: "type", color: "#a78bfa" },
-  { id: "t3", label: "copy", color: "#34d399" },
-  { id: "t4", label: "color", color: "#fbbf24" },
-  { id: "t5", label: "motion", color: "#f472b6" },
+interface SwarmAgent {
+  id: string;
+  label?: string;
+  color: string;
+}
+
+const TOUR_AGENTS: SwarmAgent[] = [
+  { id: "a1", label: "layout", color: "#ef4444" },
+  { id: "a2", label: "type", color: "#f59e0b" },
+  { id: "a3", label: "copy", color: "#34d399" },
+  { id: "a4", label: "pixels", color: "#38bdf8" },
+  { id: "a5", label: "color", color: "#eab308" },
+  { id: "a6", label: "motion", color: "#2dd4bf" },
+  { id: "a7", color: "#a78bfa" },
+  { id: "a8", color: "#f472b6" },
+  { id: "a9", color: "#60a5fa" },
+  { id: "a10", color: "#fb923c" },
+  { id: "a11", color: "#4ade80" },
+  { id: "a12", color: "#c084fc" },
+  { id: "a13", color: "#22d3ee" },
+  { id: "a14", color: "#f87171" },
 ];
 
-interface ActiveBox {
+interface WireframeNode {
   key: string;
-  label: string;
   top: number;
   left: number;
   width: number;
   height: number;
-  rawWidth: number;
-  rawHeight: number;
+  dimLabel: string;
+  isContainer: boolean;
+  delay: number;
+}
+
+interface CursorWaypoint {
+  id: string;
+  label?: string;
   color: string;
-  labelInside: boolean;
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  delay: number;
 }
 
 export function GuidedTour({ active, onExit }: GuidedTourProps) {
   const prefersReducedMotion = useReducedMotion();
   const [sectionIndex, setSectionIndex] = useState(0);
-  const [itemIndex, setItemIndex] = useState(-1);
+  const [stage, setStage] = useState<"scrolling" | "wireframe" | "assembling" | "built">("scrolling");
   const [paused, setPaused] = useState(false);
   const [fastMode, setFastMode] = useState(false);
-  const [activeBox, setActiveBox] = useState<ActiveBox | null>(null);
-  const activeElementRef = useRef<HTMLElement | null>(null);
+  const [wireframes, setWireframes] = useState<WireframeNode[]>([]);
+  const [cursors, setCursors] = useState<CursorWaypoint[]>([]);
 
   const currentStop = TOUR_STOPS[sectionIndex] ?? TOUR_STOPS[0];
 
@@ -65,44 +89,107 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
     });
   }, []);
 
-  const markSectionBuilt = useCallback((sectionId: string) => {
-    document
-      .querySelectorAll<HTMLElement>(`[data-tour-section="${sectionId}"]`)
-      .forEach((el) => {
-        el.dataset.tourState = "built";
-      });
-  }, []);
-
-  const measureElement = useCallback(
-    (el: HTMLElement, stop: TourStop, idx: number) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      const vw = window.innerWidth;
-      const padX = 8;
-      const padY = 6;
-      const left = Math.max(8, rect.left - padX);
-      const top = rect.top - padY;
-      const width = Math.min(vw - left - 8, rect.width + padX * 2);
-      const height = rect.height + padY * 2;
-      const label = el.dataset.tourLabel || `<${stop.label} />`;
-
-      setActiveBox({
-        key: `${stop.id}-${idx}`,
-        label: `${label} · ${Math.round(rect.width)}×${Math.round(rect.height)}`,
-        top,
-        left,
-        width,
-        height,
-        rawWidth: Math.round(rect.width),
-        rawHeight: Math.round(rect.height),
-        color: stop.color,
-        labelInside: top < 96,
-      });
+  const setSectionState = useCallback(
+    (sectionId: string, state: "pending" | "wireframe" | "assembling" | "built") => {
+      document
+        .querySelectorAll<HTMLElement>(`[data-tour-section="${sectionId}"]`)
+        .forEach((el) => {
+          el.dataset.tourState = state;
+        });
     },
     []
   );
 
-  // Initialize pending skeleton states when tour starts, clean up on exit
+  // Measure both outer section cards AND nested sub-elements (headings, text blocks, pill rows, buttons)
+  const measureSectionWireframes = useCallback((sectionId: string) => {
+    const containers = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-tour-section="${sectionId}"]`)
+    );
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const collected: WireframeNode[] = [];
+
+    containers.forEach((container, cIdx) => {
+      const crect = container.getBoundingClientRect();
+      if (crect.width < 20 || crect.height < 16) return;
+      if (crect.bottom < 40 || crect.top > vh + 180) return;
+
+      collected.push({
+        key: `${sectionId}-c-${cIdx}`,
+        top: crect.top,
+        left: Math.max(8, crect.left),
+        width: Math.min(vw - 16, crect.width),
+        height: crect.height,
+        dimLabel: `${Math.round(crect.width)} × ${Math.round(crect.height)}`,
+        isContainer: true,
+        delay: Math.min(0.32, cIdx * 0.04),
+      });
+
+      // Collect clean inner leaf/structural blocks so it looks like real nested Figma wireframes
+      const subNodes = Array.from(
+        container.querySelectorAll<HTMLElement>("h2, h3, h4, p, ul, .flex.flex-wrap")
+      );
+      let subCount = 0;
+      for (const sub of subNodes) {
+        if (subCount >= 4) break;
+        const srect = sub.getBoundingClientRect();
+        if (srect.width < 48 || srect.height < 14) continue;
+        // Skip sub-elements virtually identical to container
+        if (Math.abs(srect.width - crect.width) < 12 && Math.abs(srect.height - crect.height) < 12) {
+          continue;
+        }
+        if (srect.bottom < 50 || srect.top > vh + 120) continue;
+
+        collected.push({
+          key: `${sectionId}-c-${cIdx}-s-${subCount}`,
+          top: srect.top,
+          left: Math.max(10, srect.left),
+          width: Math.min(vw - 20, srect.width),
+          height: srect.height,
+          dimLabel: `${Math.round(srect.width)} × ${Math.round(srect.height)}`,
+          isContainer: false,
+          delay: Math.min(0.45, cIdx * 0.04 + subCount * 0.03),
+        });
+        subCount++;
+      }
+    });
+
+    setWireframes(collected);
+
+    // Target the 14 swarm cursors across the measured wireframe boxes
+    const targets = collected.length > 0 ? collected : [];
+    const nextCursors: CursorWaypoint[] = TOUR_AGENTS.map((agent, idx) => {
+      const targetBox = targets.length > 0 ? targets[(idx * 2) % targets.length] : null;
+      const fallbackX = vw * (0.15 + ((idx * 17) % 70) / 100);
+      const fallbackY = vh * (0.2 + ((idx * 23) % 55) / 100);
+
+      const tx = targetBox
+        ? Math.min(vw - 75, Math.max(14, targetBox.left + targetBox.width * (0.18 + ((idx * 19) % 70) / 100)))
+        : fallbackX;
+      const ty = targetBox
+        ? Math.min(vh - 90, Math.max(82, targetBox.top + targetBox.height * (0.2 + ((idx * 29) % 65) / 100)))
+        : fallbackY;
+
+      const angle = (idx / TOUR_AGENTS.length) * Math.PI * 2;
+      const sx = Math.min(vw - 40, Math.max(20, tx + Math.cos(angle) * 160));
+      const sy = Math.min(vh - 70, Math.max(80, ty + Math.sin(angle) * 120));
+
+      return {
+        id: agent.id,
+        label: agent.label,
+        color: agent.color,
+        sx,
+        sy,
+        tx,
+        ty,
+        delay: (idx % 5) * 0.04,
+      };
+    });
+
+    setCursors(nextCursors);
+  }, []);
+
+  // Initialize blank-canvas tour mode when activated
   useEffect(() => {
     if (!active) {
       cleanupTourDom();
@@ -121,9 +208,10 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
 
     const resetTimer = setTimeout(() => {
       setSectionIndex(0);
-      setItemIndex(-1);
+      setStage("scrolling");
       setPaused(false);
-      setActiveBox(null);
+      setWireframes([]);
+      setCursors([]);
     }, 0);
 
     return () => {
@@ -132,117 +220,91 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
     };
   }, [active, prefersReducedMotion, cleanupTourDom]);
 
-  // Step 1 of each section: smooth-scroll section into view, then start building item 0
+  // Orchestrate full section lifecycle: scroll -> blank wireframe -> monochrome assembling -> built -> next
   useEffect(() => {
-    if (!active || prefersReducedMotion) return;
+    if (!active || paused || prefersReducedMotion) return;
 
     const sectionEl = document.getElementById(currentStop.id);
     if (sectionEl) {
       sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    const startItemsTimer = setTimeout(() => {
-      setItemIndex(0);
-    }, fastMode ? 360 : 580);
+    // Wait for smooth scroll to settle cleanly over the empty section canvas
+    const scrollWait = fastMode ? 420 : 650;
+    const wireframeDuration = fastMode ? 550 : 920;
+    const assemblingDuration = fastMode ? 420 : 680;
+    const builtHoldDuration = fastMode ? 450 : 850;
 
-    return () => clearTimeout(startItemsTimer);
-  }, [active, sectionIndex, currentStop.id, prefersReducedMotion, fastMode]);
+    const tScrollSettle = setTimeout(() => {
+      setSectionState(currentStop.id, "wireframe");
+      setStage("wireframe");
+      measureSectionWireframes(currentStop.id);
+    }, scrollWait);
 
-  // Step 2: Build each element sequentially with exact Figma box + cursor swarm
-  useEffect(() => {
-    if (!active || paused || itemIndex < 0 || prefersReducedMotion) return;
+    const tAssembling = setTimeout(() => {
+      setSectionState(currentStop.id, "assembling");
+      setStage("assembling");
+    }, scrollWait + wireframeDuration);
 
-    const items = Array.from(
-      document.querySelectorAll<HTMLElement>(`[data-tour-section="${currentStop.id}"]`)
-    );
+    const tBuilt = setTimeout(() => {
+      setSectionState(currentStop.id, "built");
+      setStage("built");
+      setWireframes([]);
+    }, scrollWait + wireframeDuration + assemblingDuration);
 
-    if (itemIndex >= items.length) {
-      // Section complete: pause briefly to admire built section, then move to next section
-      const clearTimer = setTimeout(() => setActiveBox(null), 120);
-      const nextSectionTimer = setTimeout(() => {
-        if (sectionIndex < TOUR_STOPS.length - 1) {
-          setItemIndex(-1);
-          setSectionIndex((prev) => prev + 1);
-        } else {
-          cleanupTourDom();
-          onExit();
-        }
-      }, fastMode ? 450 : 850);
-
-      return () => {
-        clearTimeout(clearTimer);
-        clearTimeout(nextSectionTimer);
-      };
-    }
-
-    const el = items[itemIndex];
-    activeElementRef.current = el;
-    el.dataset.tourState = "building";
-
-    // Gently keep tall sections (like Projects) inside viewport without fighting user
-    const rect = el.getBoundingClientRect();
-    if (rect.top < 84 || rect.bottom > window.innerHeight - 92) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    const measureDelay = rect.top < 84 || rect.bottom > window.innerHeight - 92 ? 240 : 30;
-    const mTimer = setTimeout(() => measureElement(el, currentStop, itemIndex), measureDelay);
-
-    const buildDuration = fastMode ? 240 : 420;
-    const snapTimer = setTimeout(() => {
-      el.dataset.tourState = "built";
-    }, measureDelay + Math.round(buildDuration * 0.72));
-
-    const nextItemTimer = setTimeout(() => {
-      setItemIndex((prev) => prev + 1);
-    }, measureDelay + buildDuration);
+    const tAdvance = setTimeout(() => {
+      if (sectionIndex < TOUR_STOPS.length - 1) {
+        setStage("scrolling");
+        setSectionIndex((prev) => prev + 1);
+      } else {
+        cleanupTourDom();
+        onExit();
+      }
+    }, scrollWait + wireframeDuration + assemblingDuration + builtHoldDuration);
 
     return () => {
-      clearTimeout(mTimer);
-      clearTimeout(snapTimer);
-      clearTimeout(nextItemTimer);
+      clearTimeout(tScrollSettle);
+      clearTimeout(tAssembling);
+      clearTimeout(tBuilt);
+      clearTimeout(tAdvance);
     };
   }, [
     active,
     paused,
-    itemIndex,
     sectionIndex,
-    currentStop,
-    prefersReducedMotion,
+    currentStop.id,
     fastMode,
-    measureElement,
+    prefersReducedMotion,
+    setSectionState,
+    measureSectionWireframes,
     cleanupTourDom,
     onExit,
   ]);
 
-  // Keep measured box locked onto active element across smooth-scroll frames & resizes
+  // Re-sync wireframes on any scroll/resize frames while actively building
   useEffect(() => {
-    if (!active) return;
+    if (!active || paused || (stage !== "wireframe" && stage !== "assembling")) return;
     let rafId = 0;
-    const syncPosition = () => {
+    const sync = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        if (activeElementRef.current && itemIndex >= 0) {
-          measureElement(activeElementRef.current, currentStop, itemIndex);
-        }
-      });
+      rafId = requestAnimationFrame(() => measureSectionWireframes(currentStop.id));
     };
-    window.addEventListener("scroll", syncPosition, { passive: true });
-    window.addEventListener("resize", syncPosition);
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", syncPosition);
-      window.removeEventListener("resize", syncPosition);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
     };
-  }, [active, currentStop, itemIndex, measureElement]);
+  }, [active, paused, stage, currentStop.id, measureSectionWireframes]);
 
-  // Zero-hijack safeguard: manual wheel/touch immediately pauses & unlocks all sections
+  // Zero-hijack safeguard: manual wheel/touch yields immediately and unlocks entire page
   useEffect(() => {
     if (!active) return;
 
     const handleUserScroll = () => {
       setPaused(true);
-      setActiveBox(null);
+      setWireframes([]);
       cleanupTourDom();
     };
 
@@ -266,26 +328,28 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
 
   const handleTogglePause = () => {
     if (paused) {
-      // Resume cleanly onto current section
       document.documentElement.dataset.tourActive = "true";
+      document.querySelectorAll<HTMLElement>("[data-tour-section]").forEach((el) => {
+        el.dataset.tourState = "pending";
+      });
       for (let i = 0; i < sectionIndex; i++) {
-        markSectionBuilt(TOUR_STOPS[i].id);
+        setSectionState(TOUR_STOPS[i].id, "built");
       }
       setPaused(false);
     } else {
       setPaused(true);
-      setActiveBox(null);
+      setWireframes([]);
       cleanupTourDom();
     }
   };
 
   const handleNextSection = () => {
-    markSectionBuilt(currentStop.id);
-    setActiveBox(null);
+    setSectionState(currentStop.id, "built");
+    setWireframes([]);
     if (sectionIndex < TOUR_STOPS.length - 1) {
       setPaused(false);
       document.documentElement.dataset.tourActive = "true";
-      setItemIndex(-1);
+      setStage("scrolling");
       setSectionIndex((prev) => prev + 1);
     } else {
       cleanupTourDom();
@@ -294,102 +358,100 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
   };
 
   const handleExit = () => {
-    setActiveBox(null);
+    setWireframes([]);
     cleanupTourDom();
     onExit();
   };
+
+  const showOverlay = active && !paused && !prefersReducedMotion && (stage === "wireframe" || stage === "assembling");
 
   return (
     <AnimatePresence>
       {active && (
         <>
-          {/* Exact Per-Element Figma Construction Box + Cursor Swarm */}
-          {activeBox && !paused && !prefersReducedMotion && (
-            <motion.div
-              key={activeBox.key}
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              style={{
-                top: activeBox.top,
-                left: activeBox.left,
-                width: activeBox.width,
-                height: activeBox.height,
-                borderColor: activeBox.color,
-              }}
-              className="pointer-events-none fixed z-40 rounded-2xl border border-dashed shadow-[0_0_25px_-6px_rgba(56,189,248,0.25)]"
+          {/* Nested Figma Wireframe Skeletons + 14-Cursor Swarm Overlay */}
+          {showOverlay && (
+            <div
+              className="pointer-events-none fixed inset-0 z-40 overflow-hidden"
               aria-hidden="true"
             >
-              {/* Figma corner anchor squares */}
-              <span className="absolute -left-1 -top-1 h-2 w-2 border border-current bg-[#030303]" style={{ color: activeBox.color }} />
-              <span className="absolute -right-1 -top-1 h-2 w-2 border border-current bg-[#030303]" style={{ color: activeBox.color }} />
-              <span className="absolute -bottom-1 -left-1 h-2 w-2 border border-current bg-[#030303]" style={{ color: activeBox.color }} />
-              <span className="absolute -bottom-1 -right-1 h-2 w-2 border border-current bg-[#030303]" style={{ color: activeBox.color }} />
+              {wireframes.map((wf) => (
+                <motion.div
+                  key={wf.key}
+                  initial={{ opacity: 0, scale: 0.985 }}
+                  animate={{ opacity: stage === "assembling" ? 0.55 : 1, scale: 1 }}
+                  transition={{ duration: 0.25, delay: wf.delay, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    top: wf.top,
+                    left: wf.left,
+                    width: wf.width,
+                    height: wf.height,
+                  }}
+                  className={`fixed border ${
+                    wf.isContainer
+                      ? "border-[#3b82f6]/80 bg-[#3b82f6]/[0.03] rounded-xl"
+                      : "border-[#38bdf8]/55 border-dashed bg-white/[0.015] rounded-md"
+                  }`}
+                >
+                  {/* White Figma corner square handles */}
+                  <span className="absolute -left-[3px] -top-[3px] h-1.5 w-1.5 bg-white border border-[#3b82f6]" />
+                  <span className="absolute -right-[3px] -top-[3px] h-1.5 w-1.5 bg-white border border-[#3b82f6]" />
+                  <span className="absolute -bottom-[3px] -left-[3px] h-1.5 w-1.5 bg-white border border-[#3b82f6]" />
+                  <span className="absolute -bottom-[3px] -right-[3px] h-1.5 w-1.5 bg-white border border-[#3b82f6]" />
 
-              {/* Exact measured dimension pill */}
-              <span
-                className={`absolute left-0 rounded bg-[#080a10]/95 px-2 py-0.5 font-mono text-[10px] border whitespace-nowrap ${
-                  activeBox.labelInside ? "top-1.5 left-2" : "-top-6"
-                }`}
-                style={{ color: activeBox.color, borderColor: `${activeBox.color}66` }}
-              >
-                {activeBox.label}
-              </span>
-
-              {/* 5 Multiplayer Cursors actively snapping onto this element */}
-              {TOUR_CURSORS.map((cursor, idx) => {
-                const targetX =
-                  idx === 0
-                    ? Math.min(activeBox.width - 68, activeBox.width * 0.78)
-                    : idx === 1
-                    ? activeBox.width * 0.14
-                    : idx === 2
-                    ? activeBox.width * 0.48
-                    : idx === 3
-                    ? Math.min(activeBox.width - 74, activeBox.width * 0.88)
-                    : activeBox.width * 0.28;
-                const targetY =
-                  idx === 0
-                    ? 12
-                    : idx === 1
-                    ? Math.max(12, activeBox.height - 24)
-                    : idx === 2
-                    ? activeBox.height * 0.42
-                    : idx === 3
-                    ? Math.max(18, activeBox.height - 28)
-                    : 18;
-
-                return (
-                  <motion.div
-                    key={cursor.id}
-                    initial={{
-                      x: targetX + (idx % 2 === 0 ? 48 : -44),
-                      y: targetY + (idx < 2 ? -28 : 28),
-                      opacity: 0,
-                    }}
-                    animate={{ x: targetX, y: targetY, opacity: 1 }}
-                    transition={{ duration: fastMode ? 0.18 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-none absolute left-0 top-0"
+                  {/* Solid blue Figma dimension pill */}
+                  <span
+                    className={`absolute left-1/2 -translate-x-1/2 rounded bg-[#2563eb] px-1.5 py-[1px] font-mono text-[9px] font-semibold text-white whitespace-nowrap shadow ${
+                      wf.isContainer ? "-bottom-5" : "-bottom-4 opacity-90"
+                    }`}
                   >
-                    <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
-                      <path
-                        d="M2 1.5L15.5 7.5L9.2 9.6L7.2 15.8L2 1.5Z"
-                        fill={cursor.color}
-                        stroke="#030303"
-                        strokeWidth="1.2"
-                      />
-                    </svg>
+                    {wf.dimLabel}
+                  </span>
+                </motion.div>
+              ))}
+
+              {/* 14-Cursor Multiplayer Swarm actively building the section */}
+              {cursors.map((cursor) => (
+                <motion.div
+                  key={`${currentStop.id}-${cursor.id}`}
+                  initial={{ x: cursor.sx, y: cursor.sy, opacity: 0 }}
+                  animate={{
+                    x: stage === "assembling" ? cursor.tx + 24 : cursor.tx,
+                    y: stage === "assembling" ? cursor.ty - 16 : cursor.ty,
+                    opacity: 1,
+                  }}
+                  transition={{
+                    duration: fastMode ? 0.4 : 0.65,
+                    delay: cursor.delay,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="pointer-events-none fixed left-0 top-0"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 18 18"
+                    fill="none"
+                    className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]"
+                  >
+                    <path
+                      d="M2 1.5L15.5 7.5L9.2 9.6L7.2 15.8L2 1.5Z"
+                      fill={cursor.color}
+                      stroke="#030303"
+                      strokeWidth="1.2"
+                    />
+                  </svg>
+                  {cursor.label && (
                     <span
                       className="ml-2.5 -mt-1 inline-block rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#030303] whitespace-nowrap shadow"
                       style={{ backgroundColor: cursor.color }}
                     >
                       {cursor.label}
                     </span>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
           )}
 
           {/* Compact floating tour bar */}
@@ -403,15 +465,21 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
             aria-label="Guided tour controls"
           >
             <div className="flex items-center gap-2 pr-1">
-              <Compass size={14} style={{ color: currentStop.color }} className="shrink-0" />
+              <Compass size={14} className="text-blue-400 shrink-0" />
               <div className="flex items-center gap-1.5 font-mono text-xs whitespace-nowrap">
                 <span className="text-white font-semibold">
                   {sectionIndex + 1}/{TOUR_STOPS.length}
                 </span>
                 <span className="text-white/40">·</span>
                 <span className="text-white/90">{currentStop.label}</span>
-                <span className="hidden lg:inline text-white/45 text-[11px]">
-                  — {currentStop.subtitle}
+                <span className="hidden md:inline text-white/45 text-[11px]">
+                  {stage === "wireframe"
+                    ? "· drawing wireframes"
+                    : stage === "assembling"
+                    ? "· assembling UI"
+                    : stage === "built"
+                    ? "· built"
+                    : `— ${currentStop.subtitle}`}
                 </span>
               </div>
             </div>
@@ -422,7 +490,7 @@ export function GuidedTour({ active, onExit }: GuidedTourProps) {
                 onClick={() => setFastMode((prev) => !prev)}
                 className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer ${
                   fastMode
-                    ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-200"
+                    ? "border-blue-400/50 bg-blue-500/20 text-blue-200"
                     : "border-white/15 bg-white/5 text-white/75 hover:bg-white/15"
                 }`}
                 aria-label="Toggle tour speed"
